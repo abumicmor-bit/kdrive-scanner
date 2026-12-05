@@ -492,14 +492,24 @@
          ========================================================= */
 
       /**
-       * Génère le nom de fichier par défaut : Scan_YYYY-MM-DD_HH-mm.pdf
+       * Affiche une notification discrète (toast)
        */
-      function generateDefaultFilename() {
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
-        const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-        const timePart = `${pad(now.getHours())}-${pad(now.getMinutes())}`;
-        return `Scan_${datePart}_${timePart}.pdf`;
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'bg-sky-600',
+          success: 'bg-emerald-600',
+          warning: 'bg-amber-500',
+          error: 'bg-red-600',
+        };
+        const toast = document.createElement('div');
+        toast.className = 'toast-enter pointer-events-auto text-white text-sm font-medium rounded-xl shadow-lg px-4 py-3 ' + (colors[type] || colors.info);
+        toast.textContent = message;
+        dom.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.transition = 'opacity 0.3s';
+          toast.style.opacity = '0';
+          setTimeout(() => toast.remove(), 300);
+        }, 3500);
       }
 
       /**
@@ -870,10 +880,18 @@
           pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
         }
 
-        let fileName = dom.inputFilename.value.trim() || generateDefaultFilename();
+        let fileName = dom.inputFilename.value.trim() || generateDefaultFilename(state.session && state.session.username);
         if (!fileName.toLowerCase().endsWith('.pdf')) {
           fileName += '.pdf';
         }
+
+        const blob = pdf.output('blob');
+        return { blob, fileName };
+      }
+
+      /* =========================================================
+         STATUT D'ENVOI
+         ========================================================= */
       function showUploadStatus(type, title, message, percent = null, showKdriveLink = false) {
         const box = dom.uploadStatusBox;
         box.classList.remove('hidden', 'bg-sky-50', 'border-sky-200', 'text-sky-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-red-50', 'border-red-200', 'text-red-900');
@@ -1073,171 +1091,6 @@
         setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
       }
 
-      /* =========================================================
-         STATUT D'ENVOI & ENVOI VERS kDRIVE (API + PARTAGE NATIF)
-         ========================================================= */
-
-      function showUploadStatus(type, title, message, percent = null) {
-        const box = dom.uploadStatusBox;
-        box.classList.remove('hidden', 'bg-sky-50', 'border-sky-200', 'text-sky-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-red-50', 'border-red-200', 'text-red-900');
-
-        if (type === 'loading') {
-          box.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900');
-          dom.uploadProgressTrack.classList.remove('hidden');
-        } else if (type === 'success') {
-          box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-          dom.uploadProgressTrack.classList.add('hidden');
-        } else if (type === 'warning') {
-          box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
-          dom.uploadProgressTrack.classList.add('hidden');
-        } else {
-          box.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
-          dom.uploadProgressTrack.classList.add('hidden');
-        }
-
-        dom.uploadStatusTitle.textContent = title;
-        dom.uploadStatusMessage.textContent = message;
-        dom.uploadStatusPercent.textContent = percent !== null ? `${percent}%` : '';
-        if (percent !== null) {
-          dom.uploadProgressBar.style.width = `${percent}%`;
-        }
-
-        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-
-      function hideUploadStatus() {
-        dom.uploadStatusBox.classList.add('hidden');
-      }
-
-      function setProcessing(flag) {
-        state.isProcessing = flag;
-        dom.btnUploadKdrive.disabled = flag || state.pages.length === 0;
-        dom.btnShareDownload.disabled = flag || state.pages.length === 0;
-      }
-
-      /**
-       * Envoi direct du PDF via l'API Infomaniak kDrive
-       */
-      async function handleUploadToKdrive() {
-        if (state.pages.length === 0) return;
-
-        const { token, driveId, directoryId } = state.session || {};
-        if (!token || !token.trim()) {
-          showUploadStatus(
-            'warning',
-            'Jeton API manquant',
-            'Vous n\'avez pas renseigné de Jeton API Infomaniak lors de la connexion. Déconnectez-vous pour ajouter un jeton, ou utilisez le bouton "Partager vers l\'app kDrive / Télécharger PDF" ci-dessous.'
-          );
-          showToast('Jeton API requis pour l\'envoi direct.', 'warning');
-          return;
-        }
-
-        setProcessing(true);
-        try {
-          showUploadStatus('loading', 'Génération du PDF...', 'Compilation de vos pages au format A4.', 30);
-          const { blob: pdfBlob, fileName } = await generatePdfBlob();
-
-          showUploadStatus('loading', 'Envoi vers kDrive...', `Téléversement de "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko)...`, 65);
-
-          const url = `https://api.infomaniak.com/3/drive/${encodeURIComponent(driveId)}/upload?directory_id=${encodeURIComponent(directoryId)}&file_name=${encodeURIComponent(fileName)}&total_size=${pdfBlob.size}&conflict=rename`;
-
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token.trim()}`,
-              'Content-Type': 'application/octet-stream',
-            },
-            body: pdfBlob,
-          });
-
-          if (!response.ok) {
-            let errDetail = `Code HTTP ${response.status}`;
-            try {
-              const errJson = await response.json();
-              if (errJson && errJson.error && errJson.error.description) {
-                errDetail += ` : ${errJson.error.description}`;
-              }
-            } catch (_) {}
-            throw new Error(`API_ERROR:${errDetail}`);
-          }
-
-          showUploadStatus(
-            'success',
-            'Document envoyé sur kDrive !',
-            `Le fichier "${fileName}" a été enregistré dans kDrive #${driveId} (Dossier #${directoryId}).`,
-            100
-          );
-          showToast('Fichier enregistré sur kDrive !', 'success');
-        } catch (err) {
-          console.error('Erreur upload kDrive:', err);
-          if (err.message && err.message.startsWith('API_ERROR:')) {
-            showUploadStatus(
-              'error',
-              'Erreur de l\'API Infomaniak',
-              `${err.message.replace('API_ERROR:', '')}. Vérifiez votre Jeton API, le Drive ID (${driveId}) et le Dossier ID (${directoryId}).`
-            );
-          } else {
-            // Erreur réseau ou blocage CORS navigateur
-            showUploadStatus(
-              'warning',
-              'Envoi direct bloqué par le navigateur (CORS)',
-              'Pour des raisons de sécurité, les navigateurs web bloquent souvent les requêtes directes vers api.infomaniak.com (politique CORS). Solution immédiate : cliquez sur "Partager vers l\'app kDrive / Télécharger PDF" ci-dessous pour envoyer directement le PDF dans votre application kDrive, ou utilisez un petit serveur proxy pour l\'API.'
-            );
-          }
-          showToast('Échec de l\'envoi direct.', 'error');
-        } finally {
-          setProcessing(false);
-        }
-      }
-
-      /**
-       * Partage natif (Web Share API vers l'app kDrive) ou téléchargement direct
-       */
-      async function handleShareOrDownload() {
-        if (state.pages.length === 0) return;
-
-        setProcessing(true);
-        try {
-          showToast('Création du PDF en cours...', 'info');
-          const { blob: pdfBlob, fileName } = await generatePdfBlob();
-          const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-
-          // Tentative de partage natif smartphone (permet de choisir l'app kDrive)
-          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-            try {
-              await navigator.share({
-                files: [pdfFile],
-                title: fileName,
-                text: `Document scanné avec kDrive Scanner (${fileName})`,
-              });
-              showToast('Partage effectué !', 'success');
-              return;
-            } catch (shareErr) {
-              // Si l'utilisateur annule le partage, on ne télécharge pas forcément
-              if (shareErr.name === 'AbortError') {
-                showToast('Partage annulé.', 'info');
-                return;
-              }
-            }
-          }
-
-          // Fallback : téléchargement direct du PDF
-          const blobUrl = URL.createObjectURL(pdfBlob);
-          const a = document.createElement('a');
-          a.href = blobUrl;
-          a.download = fileName;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-
-          showToast(`PDF téléchargé : ${fileName}`, 'success');
-        } catch (err) {
-          console.error('Erreur génération PDF:', err);
-          showToast('Impossible de générer le PDF.', 'error');
-        } finally {
-          setProcessing(false);
-        }
       // Soumission du formulaire de connexion / paramètres
       dom.loginForm.addEventListener('submit', (e) => {
         e.preventDefault();
