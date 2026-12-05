@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0098ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="kDrive Scan" />
+  <link rel="manifest" href="manifest.json" />
+  <title>kDrive Scanner</title>
+
+  <!-- Police Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            kdrive: {
+              DEFAULT: '#0098FF',
+              dark: '#007ACC',
+              light: '#E6F5FF',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- jsPDF via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #E2E8F0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Simulation d'écran smartphone sur ordinateur, plein écran sur mobile */
+    .app-shell {
+      background-color: #F8FAFC;
+      min-height: 100dvh;
+    }
+    @media (min-width: 500px) {
+      .app-shell {
+        min-height: calc(100dvh - 2rem);
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 1.75rem;
+        box-shadow: 0 20px 50px -12px rgba(15, 23, 42, 0.18);
+        overflow: hidden;
+      }
+    }
+    /* Animation douce pour les toasts */
+    @keyframes slideUpFade {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .toast-enter {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased flex justify-center items-start">
+
+  <!-- Conteneur principal mobile-first (max 480px sur desktop) -->
+  <div id="app" class="app-shell w-full max-w-[480px] flex flex-col relative">
+
+    <!-- =========================================================
+         ÉCRAN 1 : CONNEXION / IDENTIFICATION
+         ========================================================= -->
+    <section id="login-screen" class="flex-1 flex flex-col justify-center p-6">
+      <div class="text-center mb-8">
+        <!-- Logo kDrive Scanner -->
+        <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-kdrive text-white flex items-center justify-center shadow-lg shadow-sky-200">
+          <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8V6a2 2 0 012-2h2M17 4h2a2 2 0 012 2v2M21 16v2a2 2 0 01-2 2h-2M7 20H5a2 2 0 01-2-2v-2" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 12h10M9 8h6M9 16h4" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">kDrive Scanner</h1>
+        <p class="text-sm text-slate-500 mt-1">Numérisez et envoyez vos documents sur Infomaniak kDrive</p>
+      </div>
+
+      <!-- Carte de formulaire -->
+      <form id="login-form" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-5">
+        <!-- Nom d'utilisateur -->
+        <div>
+          <label for="input-username" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Nom ou identifiant <span class="text-red-500">*</span>
+          </label>
+          <input
+            type="text"
+            id="input-username"
+            required
+            placeholder="Ex : Michel"
+            autocomplete="username"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive focus:border-kdrive transition text-sm"
+          />
+          <p class="text-xs text-slate-400 mt-1">Utilisé automatiquement pour nommer vos fichiers PDF.</p>
+        </div>
+
+        <!-- Jeton API Infomaniak -->
+        <div>
+          <label for="input-token" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            Jeton API Infomaniak <span class="text-xs font-normal text-slate-400">(Optionnel pour tester)</span>
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="input-token"
+              placeholder="Bearer Token Infomaniak..."
+              autocomplete="current-password"
+              class="w-full pl-4 pr-12 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive focus:border-kdrive transition text-sm"
+            />
+            <button
+              type="button"
+              id="toggle-token-btn"
+              aria-label="Afficher ou masquer le jeton"
+              class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600 rounded-lg"
+            >
+              <!-- Icône œil -->
+              <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+          <p class="text-xs text-slate-400 mt-1">Requis uniquement pour l'envoi direct via l'API kDrive.</p>
+        </div>
+
+        <!-- URL du proxy Cloudflare Worker -->
+        <div>
+          <label for="input-proxy-url" class="block text-sm font-semibold text-slate-700 mb-1.5">
+            URL du proxy Cloudflare Worker <span class="text-xs font-normal text-slate-400">(Recommandé)</span>
+          </label>
+          <input
+            type="url"
+            id="input-proxy-url"
+            placeholder="https://kdrive-proxy.votre-compte.workers.dev"
+            class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive focus:border-kdrive transition text-sm"
+          />
+          <p class="text-xs text-slate-400 mt-1">
+            Permet d'éviter le blocage CORS du navigateur. Si laissé vide, l'application utilise <code class="text-slate-600">https://api.infomaniak.com</code> par défaut.
+          </p>
+        </div>
+
+        <!-- Paramètres avancés repliables -->
+        <div class="border-t border-slate-100 pt-3">
+          <button
+            type="button"
+            id="toggle-advanced-btn"
+            class="w-full flex items-center justify-between text-sm font-medium text-slate-600 hover:text-kdrive py-1 transition"
+          >
+            <span>Paramètres avancés kDrive</span>
+            <svg id="advanced-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+
+          <div id="advanced-fields" class="hidden mt-3 space-y-3 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+            <div>
+              <label for="input-drive-id" class="block text-xs font-semibold text-slate-600 mb-1">Drive ID</label>
+              <input
+                type="text"
+                id="input-drive-id"
+                value="4754980"
+                class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-kdrive"
+              />
+            </div>
+            <div>
+              <label for="input-dir-id" class="block text-xs font-semibold text-slate-600 mb-1">Dossier cible (Directory ID)</label>
+              <input
+                type="text"
+                id="input-dir-id"
+                value="30"
+                class="w-full px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-kdrive"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bouton Se connecter -->
+        <button
+          type="submit"
+          id="btn-submit-login"
+          class="w-full py-3.5 px-4 rounded-xl bg-kdrive hover:bg-kdrive-dark active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-sky-200 transition flex items-center justify-center gap-2"
+        >
+          <span id="btn-submit-login-text">Se connecter</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </button>
+
+        <!-- Bouton Annuler (affiché uniquement lors de l'édition des paramètres) -->
+        <button
+          type="button"
+          id="btn-cancel-settings"
+          class="hidden w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition"
+        >
+          Retour au scanner
+        </button>
+      </form>
+    </section>
+
+    <!-- =========================================================
+         ÉCRAN 2 : INTERFACE PRINCIPALE DE SCAN
+         ========================================================= -->
+    <section id="scanner-screen" class="hidden flex-1 flex flex-col">
+
+      <!-- En-tête fixe -->
+      <header class="bg-white border-b border-slate-100 px-4 py-3.5 sticky top-0 z-20 flex items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-kdrive-light text-kdrive flex items-center justify-center shrink-0 font-bold text-base" id="header-avatar">
+            M
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-sm font-bold text-slate-900 truncate" id="header-username">Utilisateur</h2>
+              <span id="proxy-status-badge" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0"></span>
+            </div>
+            <p class="text-xs text-slate-500 truncate" id="header-target">kDrive #4754980 / Dossier #30</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="settings-btn"
+            class="p-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-kdrive-light hover:text-kdrive transition"
+            title="Paramètres et Proxy"
+            aria-label="Paramètres"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="logout-btn"
+            class="p-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-red-50 hover:text-red-600 transition"
+            title="Déconnexion"
+            aria-label="Déconnexion"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Zone défilante principale -->
+      <main class="flex-1 p-4 space-y-5 overflow-y-auto pb-44">
+
+        <!-- Inputs fichiers cachés -->
+        <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" />
+        <input type="file" id="gallery-input" accept="image/*" multiple class="hidden" />
+
+        <!-- Boutons d'acquisition -->
+        <div class="space-y-2.5">
+          <button
+            type="button"
+            id="btn-scan-camera"
+            class="w-full py-4 px-5 rounded-2xl bg-kdrive hover:bg-kdrive-dark active:scale-[0.99] text-white font-semibold shadow-md shadow-sky-200 transition flex items-center justify-center gap-3"
+          >
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Prendre une photo</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-import-gallery"
+            class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-700 font-medium text-sm border border-slate-200 shadow-sm transition flex items-center justify-center gap-2"
+          >
+            <svg class="w-5 h-5 text-kdrive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>Galerie</span>
+          </button>
+        </div>
+
+        <!-- Nom du fichier PDF -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="input-filename" class="text-xs font-semibold text-slate-600 uppercase tracking-wider">
+              Nom du fichier PDF
+            </label>
+            <button
+              type="button"
+              id="btn-reset-filename"
+              class="text-xs text-kdrive hover:underline font-medium"
+            >
+              Réinitialiser
+            </button>
+          </div>
+          <input
+            type="text"
+            id="input-filename"
+            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive text-sm font-medium text-slate-800"
+          />
+        </div>
+
+        <!-- En-tête de la liste des pages -->
+        <div class="flex items-center justify-between px-1">
+          <h3 class="text-sm font-bold text-slate-800">
+            Pages scannées <span id="pages-count" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-kdrive-light text-kdrive">0</span>
+          </h3>
+          <button
+            type="button"
+            id="btn-clear-all"
+            class="hidden text-xs font-medium text-red-500 hover:text-red-700"
+          >
+            Tout effacer
+          </button>
+        </div>
+
+        <!-- État vide -->
+        <div id="empty-state" class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+          <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <p class="text-sm font-semibold text-slate-700">Aucune page scannée</p>
+          <p class="text-xs text-slate-400 mt-1">Utilisez l'appareil photo ou la galerie pour ajouter des pages à votre document PDF.</p>
+        </div>
+
+        <!-- Liste des pages scannées -->
+        <div id="pages-list" class="space-y-4"></div>
+
+        <!-- Zone d'alerte CORS / Statut d'envoi -->
+        <div id="upload-status-box" class="hidden rounded-2xl p-4 border text-sm space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="upload-status-title" class="font-semibold">Envoi en cours...</span>
+            <span id="upload-status-percent" class="text-xs font-bold"></span>
+          </div>
+          <div id="upload-progress-track" class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div id="upload-progress-bar" class="h-full bg-kdrive transition-all duration-300 w-0"></div>
+          </div>
+          <p id="upload-status-message" class="text-xs leading-relaxed"></p>
+          <a
+            id="upload-kdrive-link"
+            href="https://ksuite.infomaniak.com/2471072/kdrive/app/drive/4754980/files/30"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 underline hover:text-emerald-900 pt-1"
+          >
+            <span>Ouvrir le dossier sur kDrive</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+      </main>
+
+      <!-- Barre d'actions fixe en bas d'écran -->
+      <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 space-y-2.5 z-20 shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
+        <button
+          type="button"
+          id="btn-upload-kdrive"
+          disabled
+          class="w-full py-3.5 px-4 rounded-xl bg-kdrive hover:bg-kdrive-dark disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          <span>Envoyer sur kDrive</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            id="btn-share-pdf"
+            disabled
+            class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed text-slate-800 font-semibold text-xs transition flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4 text-kdrive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+            </svg>
+            <span>Partager le PDF</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-download-pdf"
+            disabled
+            class="py-3 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-50 disabled:cursor-not-allowed text-slate-800 font-semibold text-xs transition flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-4 h-4 text-kdrive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Télécharger</span>
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- Conteneur de Toasts (notifications discrètes) -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[440px] z-50 space-y-2 pointer-events-none"></div>
+  </div>
+
+  <!-- =========================================================
+       LOGIQUE JAVASCRIPT DE L'APPLICATION
+       ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Clé de stockage localStorage
+      const STORAGE_KEY = 'kdrive_scanner_session_v1';
+
+      // État global de l'application
+      const state = {
+        session: null, // { username, token, proxyUrl, driveId, directoryId }
+        pages: [],     // [{ id, originalDataUrl, previewDataUrl, rotation, bwFilter }]
+        isProcessing: false,
+        isEditingSettings: false,
+      };
+
+      // Références DOM
+      const dom = {
+        loginScreen: document.getElementById('login-screen'),
+        scannerScreen: document.getElementById('scanner-screen'),
+        loginForm: document.getElementById('login-form'),
+        inputUsername: document.getElementById('input-username'),
+        inputToken: document.getElementById('input-token'),
+        inputProxyUrl: document.getElementById('input-proxy-url'),
+        toggleTokenBtn: document.getElementById('toggle-token-btn'),
+        toggleAdvancedBtn: document.getElementById('toggle-advanced-btn'),
+        advancedChevron: document.getElementById('advanced-chevron'),
+        advancedFields: document.getElementById('advanced-fields'),
+        inputDriveId: document.getElementById('input-drive-id'),
+        inputDirId: document.getElementById('input-dir-id'),
+        btnSubmitLoginText: document.getElementById('btn-submit-login-text'),
+        btnCancelSettings: document.getElementById('btn-cancel-settings'),
+
+        headerAvatar: document.getElementById('header-avatar'),
+        headerUsername: document.getElementById('header-username'),
+        proxyStatusBadge: document.getElementById('proxy-status-badge'),
+        headerTarget: document.getElementById('header-target'),
+        settingsBtn: document.getElementById('settings-btn'),
+        logoutBtn: document.getElementById('logout-btn'),
+
+        cameraInput: document.getElementById('camera-input'),
+        galleryInput: document.getElementById('gallery-input'),
+        btnScanCamera: document.getElementById('btn-scan-camera'),
+        btnImportGallery: document.getElementById('btn-import-gallery'),
+
+        inputFilename: document.getElementById('input-filename'),
+        btnResetFilename: document.getElementById('btn-reset-filename'),
+        pagesCount: document.getElementById('pages-count'),
+        btnClearAll: document.getElementById('btn-clear-all'),
+        emptyState: document.getElementById('empty-state'),
+        pagesList: document.getElementById('pages-list'),
+
+        uploadStatusBox: document.getElementById('upload-status-box'),
+        uploadStatusTitle: document.getElementById('upload-status-title'),
+        uploadStatusPercent: document.getElementById('upload-status-percent'),
+        uploadProgressTrack: document.getElementById('upload-progress-track'),
+        uploadProgressBar: document.getElementById('upload-progress-bar'),
+        uploadStatusMessage: document.getElementById('upload-status-message'),
+        uploadKdriveLink: document.getElementById('upload-kdrive-link'),
+
+        btnUploadKdrive: document.getElementById('btn-upload-kdrive'),
+        btnSharePdf: document.getElementById('btn-share-pdf'),
+        btnDownloadPdf: document.getElementById('btn-download-pdf'),
+        toastContainer: document.getElementById('toast-container'),
+      };
+
+      /* =========================================================
+         UTILITAIRES (TOASTS, NOM DE FICHIER, SESSION)
+         ========================================================= */
+
+      /**
+       * Génère le nom de fichier par défaut : Scan_YYYY-MM-DD_HH-mm.pdf
+       */
+      function generateDefaultFilename() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const timePart = `${pad(now.getHours())}-${pad(now.getMinutes())}`;
+        return `Scan_${datePart}_${timePart}.pdf`;
+      }
+
+      /**
+       * Génère le nom de fichier par défaut : YYYY-MM-DD_HHhMM_Scan_[Utilisateur].pdf
+       */
+      function generateDefaultFilename(username) {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        const timePart = `${pad(now.getHours())}h${pad(now.getMinutes())}`;
+        const cleanUser = (username || 'Utilisateur')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[^a-zA-Z0-9_-]/g, '_');
+        return `${datePart}_${timePart}_Scan_${cleanUser}.pdf`;
+      }
+
+      /**
+       * Charge la session depuis localStorage
+       */
+      function loadSession() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.username) {
+              state.session = parsed;
+              return true;
+            }
+          }
+        } catch (err) {
+          console.error('Erreur lecture session:', err);
+        }
+        return false;
+      }
+
+      /**
+       * Sauvegarde la session dans localStorage
+       */
+      function saveSession(session) {
+        state.session = session;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
+        } catch (err) {
+          console.error('Erreur sauvegarde session:', err);
+        }
+      }
+
+      /**
+       * Affiche l'écran approprié selon l'état de connexion
+       */
+      function updateScreenView() {
+        if (state.session && !state.isEditingSettings) {
+          dom.loginScreen.classList.add('hidden');
+          dom.scannerScreen.classList.remove('hidden');
+
+          dom.headerUsername.textContent = state.session.username;
+          dom.headerAvatar.textContent = state.session.username.charAt(0).toUpperCase();
+          dom.headerTarget.textContent = `kDrive #${state.session.driveId} / Dossier #${state.session.directoryId}`;
+
+          // Badge d'état du proxy Cloudflare
+          const hasProxy = Boolean(state.session.proxyUrl && state.session.proxyUrl.trim());
+          dom.proxyStatusBadge.textContent = hasProxy ? 'Proxy actif' : 'API directe';
+          dom.proxyStatusBadge.className = hasProxy
+            ? 'px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0 bg-emerald-100 text-emerald-700'
+            : 'px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0 bg-amber-100 text-amber-700';
+
+          if (!dom.inputFilename.value.trim()) {
+            dom.inputFilename.value = generateDefaultFilename();
+          }
+        } else {
+          dom.scannerScreen.classList.add('hidden');
+          dom.loginScreen.classList.remove('hidden');
+
+          if (state.session && state.isEditingSettings) {
+            dom.inputUsername.value = state.session.username || '';
+            dom.inputToken.value = state.session.token || '';
+            dom.inputProxyUrl.value = state.session.proxyUrl || '';
+            dom.inputDriveId.value = state.session.driveId || '4754980';
+            dom.inputDirId.value = state.session.directoryId || '30';
+            dom.btnSubmitLoginText.textContent = 'Enregistrer les paramètres';
+            dom.btnCancelSettings.classList.remove('hidden');
+          } else {
+            dom.btnSubmitLoginText.textContent = 'Se connecter';
+            dom.btnCancelSettings.classList.add('hidden');
+          }
+        }
+      }
+
+      /* =========================================================
+         TRAITEMENT D'IMAGE VIA HTML5 CANVAS (ROTATION & SCAN N&B)
+         ========================================================= */
+
+      /**
+       * Charge une DataURL dans un objet HTMLImageElement
+       */
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = (e) => reject(new Error('Impossible de charger l\'image.'));
+          img.src = src;
+        });
+      }
+
+      /**
+       * Applique la rotation (0, 90, 180, 270) et le filtre "Scan N&B / Contraste"
+       * @param {string} dataUrl - Image source
+       * @param {number} rotation - Angle en degrés
+       * @param {boolean} bwFilter - Active le filtre document N&B haute lisibilité
+       * @param {number} maxDim - Dimension maximale pour optimiser la mémoire/PDF
+       * @returns {Promise<string>} DataURL JPEG traitée
+       */
+      async function processImageCanvas(dataUrl, rotation = 0, bwFilter = false, maxDim = 1800) {
+        const img = await loadImage(dataUrl);
+
+        // Redimensionnement proportionnel pour éviter les images trop lourdes
+        let width = img.naturalWidth;
+        let height = img.naturalHeight;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Inversion largeur/hauteur si rotation de 90° ou 270°
+        const rad = (rotation * Math.PI) / 180;
+        if (rotation === 90 || rotation === 270) {
+          canvas.width = height;
+          canvas.height = width;
+        } else {
+          canvas.width = width;
+          canvas.height = height;
+        }
+
+        // Fond blanc pour éviter les artefacts de transparence en JPEG
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(rad);
+        ctx.drawImage(img, -width / 2, -height / 2, width, height);
+        ctx.restore();
+
+        // Application du filtre "Scan N&B / Contraste"
+        if (bwFilter) {
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const data = imageData.data;
+          const contrast = 1.65; // Renforcement du contraste
+          const brightness = 15; // Légère luminosité pour blanchir le papier
+
+          for (let i = 0; i < data.length; i += 4) {
+            // Luminance perceptuelle (niveaux de gris)
+            let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+            // Contraste + luminosité
+            gray = (gray - 128) * contrast + 128 + brightness;
+            // Nettoyage des blancs (papier) et noirs (encre)
+            if (gray > 215) gray = 255;
+            else if (gray < 45) gray = 0;
+            else gray = Math.max(0, Math.min(255, gray));
+
+            data[i] = gray;
+            data[i + 1] = gray;
+            data[i + 2] = gray;
+          }
+          ctx.putImageData(imageData, 0, 0);
+        }
+
+        return canvas.toDataURL('image/jpeg', 0.86);
+      }
+
+      /**
+       * Lit un fichier File en DataURL
+       */
+      function readFileAsDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('Erreur de lecture du fichier.'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      /**
+       * Ajoute un ou plusieurs fichiers images à la liste des pages
+       */
+      async function handleFilesSelected(fileList) {
+        if (!fileList || fileList.length === 0) return;
+
+        showToast(`Traitement de ${fileList.length} page(s)...`, 'info');
+        for (const file of Array.from(fileList)) {
+          if (!file.type.startsWith('image/')) continue;
+          try {
+            const rawDataUrl = await readFileAsDataUrl(file);
+            // Optimisation initiale (max 1800px)
+            const optimizedUrl = await processImageCanvas(rawDataUrl, 0, false, 1800);
+            state.pages.push({
+              id: Date.now() + Math.random().toString(36).slice(2, 7),
+              originalDataUrl: optimizedUrl,
+              previewDataUrl: optimizedUrl,
+              rotation: 0,
+              bwFilter: false,
+            });
+          } catch (err) {
+            console.error(err);
+            showToast('Erreur lors du chargement d\'une image.', 'error');
+          }
+        }
+
+        renderPages();
+        hideUploadStatus();
+        showToast('Page(s) ajoutée(s) avec succès !', 'success');
+      }
+
+      /* =========================================================
+         RENDU DE LA LISTE DES PAGES & ACTIONS PAR PAGE
+         ========================================================= */
+
+      function renderPages() {
+        const count = state.pages.length;
+        dom.pagesCount.textContent = count;
+        dom.btnUploadKdrive.disabled = count === 0 || state.isProcessing;
+        dom.btnSharePdf.disabled = count === 0 || state.isProcessing;
+        dom.btnDownloadPdf.disabled = count === 0 || state.isProcessing;
+
+        if (count === 0) {
+          dom.emptyState.classList.remove('hidden');
+          dom.btnClearAll.classList.add('hidden');
+          dom.pagesList.innerHTML = '';
+          return;
+        }
+
+        dom.emptyState.classList.add('hidden');
+        dom.btnClearAll.classList.remove('hidden');
+        dom.pagesList.innerHTML = '';
+
+        state.pages.forEach((page, index) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden';
+
+          card.innerHTML = `
+            <!-- En-tête de la carte page -->
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-kdrive text-white text-xs font-bold">Page ${index + 1}</span>
+                ${page.bwFilter ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-white text-[10px] font-semibold">Scan N&amp;B</span>' : ''}
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" data-action="up" data-index="${index}" ${index === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 disabled:opacity-30 transition" title="Monter">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>
+                </button>
+                <button type="button" data-action="down" data-index="${index}" ${index === count - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 disabled:opacity-30 transition" title="Descendre">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                </button>
+                <button type="button" data-action="delete" data-index="${index}" class="p-1.5 rounded-lg text-red-500 hover:bg-red-50 transition" title="Supprimer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Aperçu de la page -->
+            <div class="p-3 bg-slate-100/70 flex justify-center">
+              <img src="${page.previewDataUrl}" alt="Page ${index + 1}" class="max-h-72 w-auto rounded-lg shadow-sm object-contain bg-white" />
+            </div>
+
+            <!-- Barre d'outils d'édition -->
+            <div class="p-3 grid grid-cols-2 gap-2 border-t border-slate-100">
+              <button type="button" data-action="rotate" data-index="${index}" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <svg class="w-4 h-4 text-kdrive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                <span>Pivoter 90°</span>
+              </button>
+              <button type="button" data-action="bw" data-index="${index}" class="py-2 px-3 rounded-xl ${page.bwFilter ? 'bg-slate-800 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+                <span>${page.bwFilter ? 'Couleur' : 'Scan N&B'}</span>
+              </button>
+            </div>
+          `;
+
+          dom.pagesList.appendChild(card);
+        });
+      }
+
+      /**
+       * Gère les clics sur les boutons d'action d'une page
+       */
+      dom.pagesList.addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+
+        const action = btn.dataset.action;
+        const index = parseInt(btn.dataset.index, 10);
+        const page = state.pages[index];
+        if (!page) return;
+
+        if (action === 'delete') {
+          state.pages.splice(index, 1);
+          renderPages();
+          showToast('Page supprimée.', 'info');
+        } else if (action === 'up' && index > 0) {
+          [state.pages[index - 1], state.pages[index]] = [state.pages[index], state.pages[index - 1]];
+          renderPages();
+        } else if (action === 'down' && index < state.pages.length - 1) {
+          [state.pages[index + 1], state.pages[index]] = [state.pages[index], state.pages[index + 1]];
+          renderPages();
+        } else if (action === 'rotate') {
+          page.rotation = (page.rotation + 90) % 360;
+          page.previewDataUrl = await processImageCanvas(page.originalDataUrl, page.rotation, page.bwFilter, 1800);
+          renderPages();
+        } else if (action === 'bw') {
+          page.bwFilter = !page.bwFilter;
+          page.previewDataUrl = await processImageCanvas(page.originalDataUrl, page.rotation, page.bwFilter, 1800);
+          renderPages();
+        }
+      });
+
+      /* =========================================================
+         GÉNÉRATION DU PDF A4 AVEC jsPDF
+         ========================================================= */
+
+      /**
+       * Compile toutes les pages en un Blob PDF format A4 optimisé
+       * @returns {Promise<{ blob: Blob, fileName: string }>}
+       */
+      async function generatePdfBlob() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          throw new Error('La bibliothèque jsPDF n\'est pas chargée.');
+        }
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4',
+          compress: true,
+        });
+
+        const pageWidth = 210;  // A4 largeur en mm
+        const pageHeight = 297; // A4 hauteur en mm
+        const margin = 8;       // Marge propre de 8mm
+        const maxW = pageWidth - margin * 2;
+        const maxH = pageHeight - margin * 2;
+
+        for (let i = 0; i < state.pages.length; i++) {
+          if (i > 0) pdf.addPage();
+          const imgData = state.pages[i].previewDataUrl;
+          const img = await loadImage(imgData);
+
+          // Calcul du ratio pour centrer l'image sans déformation dans la page A4
+          const imgRatio = img.naturalWidth / img.naturalHeight;
+          const boxRatio = maxW / maxH;
+
+          let drawW, drawH;
+          if (imgRatio > boxRatio) {
+            drawW = maxW;
+            drawH = maxW / imgRatio;
+          } else {
+            drawH = maxH;
+            drawW = maxH * imgRatio;
+          }
+
+          const offsetX = (pageWidth - drawW) / 2;
+          const offsetY = (pageHeight - drawH) / 2;
+
+          pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+        }
+
+        let fileName = dom.inputFilename.value.trim() || generateDefaultFilename();
+        if (!fileName.toLowerCase().endsWith('.pdf')) {
+          fileName += '.pdf';
+        }
+      function showUploadStatus(type, title, message, percent = null, showKdriveLink = false) {
+        const box = dom.uploadStatusBox;
+        box.classList.remove('hidden', 'bg-sky-50', 'border-sky-200', 'text-sky-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-red-50', 'border-red-200', 'text-red-900');
+
+        if (type === 'loading') {
+          box.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900');
+          dom.uploadProgressTrack.classList.remove('hidden');
+        } else if (type === 'success') {
+          box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+          dom.uploadProgressTrack.classList.add('hidden');
+        } else if (type === 'warning') {
+          box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+          dom.uploadProgressTrack.classList.add('hidden');
+        } else {
+          box.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
+          dom.uploadProgressTrack.classList.add('hidden');
+        }
+
+        dom.uploadStatusTitle.textContent = title;
+        dom.uploadStatusMessage.textContent = message;
+        dom.uploadStatusPercent.textContent = percent !== null ? `${percent}%` : '';
+        if (percent !== null) {
+          dom.uploadProgressBar.style.width = `${percent}%`;
+        }
+
+        if (showKdriveLink) {
+          const driveId = state.session?.driveId || '4754980';
+          const dirId = state.session?.directoryId || '30';
+          dom.uploadKdriveLink.href = `https://ksuite.infomaniak.com/2471072/kdrive/app/drive/${encodeURIComponent(driveId)}/files/${encodeURIComponent(dirId)}`;
+          dom.uploadKdriveLink.classList.remove('hidden');
+        } else {
+          dom.uploadKdriveLink.classList.add('hidden');
+        }
+
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function hideUploadStatus() {
+        dom.uploadStatusBox.classList.add('hidden');
+        dom.uploadKdriveLink.classList.add('hidden');
+      }
+
+      function setProcessing(flag) {
+        state.isProcessing = flag;
+        dom.btnUploadKdrive.disabled = flag || state.pages.length === 0;
+        dom.btnSharePdf.disabled = flag || state.pages.length === 0;
+        dom.btnDownloadPdf.disabled = flag || state.pages.length === 0;
+      }
+
+      /**
+       * Envoi direct du PDF via le proxy Cloudflare Worker ou l'API Infomaniak kDrive
+       */
+      async function handleUploadToKdrive() {
+        if (state.pages.length === 0) return;
+
+        const { token, proxyUrl, driveId, directoryId } = state.session || {};
+        if (!token || !token.trim()) {
+          showUploadStatus(
+            'warning',
+            'Jeton API manquant',
+            'Vous n\'avez pas renseigné de Jeton API Infomaniak. Ouvrez les paramètres (icône engrenage) pour ajouter votre jeton, ou utilisez "Partager le PDF" / "Télécharger" ci-dessous.'
+          );
+          showToast('Jeton API requis pour l\'envoi direct.', 'warning');
+          return;
+        }
+
+        setProcessing(true);
+        try {
+          showUploadStatus('loading', 'Génération du PDF...', 'Compilation de vos pages au format A4.', 30);
+          const { blob: pdfBlob, fileName } = await generatePdfBlob();
+
+          showUploadStatus('loading', 'Envoi vers kDrive...', `Téléversement de "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko)...`, 65);
+
+          // Utilisation du proxy Cloudflare (sans slash final) ou de l'API Infomaniak par défaut
+          const baseUrl = (proxyUrl && proxyUrl.trim())
+            ? proxyUrl.trim().replace(/\/+$/, '')
+            : 'https://api.infomaniak.com';
+
+          const url = `${baseUrl}/3/drive/${encodeURIComponent(driveId)}/upload?directory_id=${encodeURIComponent(directoryId)}&file_name=${encodeURIComponent(fileName)}&total_size=${pdfBlob.size}&conflict=rename`;
+
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token.trim()}`,
+              'Content-Type': 'application/pdf',
+            },
+            body: pdfBlob,
+          });
+
+          if (!response.ok) {
+            let errDetail = `Code HTTP ${response.status}`;
+            try {
+              const errJson = await response.json();
+              if (errJson && errJson.error && errJson.error.description) {
+                errDetail += ` : ${errJson.error.description}`;
+              }
+            } catch (_) {}
+            throw new Error(`API_ERROR:${errDetail}`);
+          }
+
+          showUploadStatus(
+            'success',
+            'Document envoyé sur kDrive !',
+            `Le fichier "${fileName}" a été enregistré dans kDrive #${driveId} (Dossier #${directoryId}).`,
+            100,
+            true
+          );
+          showToast('Fichier enregistré sur kDrive !', 'success');
+        } catch (err) {
+          console.error('Erreur upload kDrive:', err);
+          if (err.message && err.message.startsWith('API_ERROR:')) {
+            showUploadStatus(
+              'error',
+              'Erreur de l\'API Infomaniak',
+              `${err.message.replace('API_ERROR:', '')}. Vérifiez votre Jeton API, le Drive ID (${driveId}) et le Dossier ID (${directoryId}).`
+            );
+          } else {
+            showUploadStatus(
+              'warning',
+              'Erreur réseau ou blocage CORS',
+              'Impossible de joindre le serveur. Vérifiez l\'URL de votre Worker Cloudflare dans les paramètres (icône engrenage en haut à droite), ou utilisez le bouton "Partager le PDF" ci-dessous pour envoyer directement le fichier vers l\'application mobile kDrive.'
+            );
+          }
+          showToast('Échec de l\'envoi direct.', 'error');
+        } finally {
+          setProcessing(false);
+        }
+      }
+
+      /**
+       * Partage natif (Web Share API vers l'app kDrive)
+       */
+      async function handleSharePdf() {
+        if (state.pages.length === 0) return;
+
+        setProcessing(true);
+        try {
+          showToast('Création du PDF pour le partage...', 'info');
+          const { blob: pdfBlob, fileName } = await generatePdfBlob();
+          const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            try {
+              await navigator.share({
+                files: [pdfFile],
+                title: fileName,
+                text: `Document scanné avec kDrive Scanner (${fileName})`,
+              });
+              showToast('Partage effectué !', 'success');
+              return;
+            } catch (shareErr) {
+              if (shareErr.name === 'AbortError') {
+                showToast('Partage annulé.', 'info');
+                return;
+              }
+            }
+          }
+
+          showToast('Partage natif non supporté ici, téléchargement lancé...', 'warning');
+          triggerBlobDownload(pdfBlob, fileName);
+        } catch (err) {
+          console.error('Erreur partage PDF:', err);
+          showToast('Impossible de générer le PDF.', 'error');
+        } finally {
+          setProcessing(false);
+        }
+      }
+
+      /**
+       * Téléchargement direct du PDF sur l'appareil
+       */
+      async function handleDownloadPdf() {
+        if (state.pages.length === 0) return;
+
+        setProcessing(true);
+        try {
+          showToast('Génération du PDF...', 'info');
+          const { blob: pdfBlob, fileName } = await generatePdfBlob();
+          triggerBlobDownload(pdfBlob, fileName);
+          showToast(`PDF téléchargé : ${fileName}`, 'success');
+        } catch (err) {
+          console.error('Erreur téléchargement PDF:', err);
+          showToast('Impossible de générer le PDF.', 'error');
+        } finally {
+          setProcessing(false);
+        }
+      }
+
+      function triggerBlobDownload(blob, fileName) {
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      }
+
+      /* =========================================================
+         STATUT D'ENVOI & ENVOI VERS kDRIVE (API + PARTAGE NATIF)
+         ========================================================= */
+
+      function showUploadStatus(type, title, message, percent = null) {
+        const box = dom.uploadStatusBox;
+        box.classList.remove('hidden', 'bg-sky-50', 'border-sky-200', 'text-sky-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-red-50', 'border-red-200', 'text-red-900');
+
+        if (type === 'loading') {
+          box.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900');
+          dom.uploadProgressTrack.classList.remove('hidden');
+        } else if (type === 'success') {
+          box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+          dom.uploadProgressTrack.classList.add('hidden');
+        } else if (type === 'warning') {
+          box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+          dom.uploadProgressTrack.classList.add('hidden');
+        } else {
+          box.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
+          dom.uploadProgressTrack.classList.add('hidden');
+        }
+
+        dom.uploadStatusTitle.textContent = title;
+        dom.uploadStatusMessage.textContent = message;
+        dom.uploadStatusPercent.textContent = percent !== null ? `${percent}%` : '';
+        if (percent !== null) {
+          dom.uploadProgressBar.style.width = `${percent}%`;
+        }
+
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function hideUploadStatus() {
+        dom.uploadStatusBox.classList.add('hidden');
+      }
+
+      function setProcessing(flag) {
+        state.isProcessing = flag;
+        dom.btnUploadKdrive.disabled = flag || state.pages.length === 0;
+        dom.btnShareDownload.disabled = flag || state.pages.length === 0;
+      }
+
+      /**
+       * Envoi direct du PDF via l'API Infomaniak kDrive
+       */
+      async function handleUploadToKdrive() {
+        if (state.pages.length === 0) return;
+
+        const { token, driveId, directoryId } = state.session || {};
+        if (!token || !token.trim()) {
+          showUploadStatus(
+            'warning',
+            'Jeton API manquant',
+            'Vous n\'avez pas renseigné de Jeton API Infomaniak lors de la connexion. Déconnectez-vous pour ajouter un jeton, ou utilisez le bouton "Partager vers l\'app kDrive / Télécharger PDF" ci-dessous.'
+          );
+          showToast('Jeton API requis pour l\'envoi direct.', 'warning');
+          return;
+        }
+
+        setProcessing(true);
+        try {
+          showUploadStatus('loading', 'Génération du PDF...', 'Compilation de vos pages au format A4.', 30);
+          const { blob: pdfBlob, fileName } = await generatePdfBlob();
+
+          showUploadStatus('loading', 'Envoi vers kDrive...', `Téléversement de "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko)...`, 65);
+
+          const url = `https://api.infomaniak.com/3/drive/${encodeURIComponent(driveId)}/upload?directory_id=${encodeURIComponent(directoryId)}&file_name=${encodeURIComponent(fileName)}&total_size=${pdfBlob.size}&conflict=rename`;
+
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token.trim()}`,
+              'Content-Type': 'application/octet-stream',
+            },
+            body: pdfBlob,
+          });
+
+          if (!response.ok) {
+            let errDetail = `Code HTTP ${response.status}`;
+            try {
+              const errJson = await response.json();
+              if (errJson && errJson.error && errJson.error.description) {
+                errDetail += ` : ${errJson.error.description}`;
+              }
+            } catch (_) {}
+            throw new Error(`API_ERROR:${errDetail}`);
+          }
+
+          showUploadStatus(
+            'success',
+            'Document envoyé sur kDrive !',
+            `Le fichier "${fileName}" a été enregistré dans kDrive #${driveId} (Dossier #${directoryId}).`,
+            100
+          );
+          showToast('Fichier enregistré sur kDrive !', 'success');
+        } catch (err) {
+          console.error('Erreur upload kDrive:', err);
+          if (err.message && err.message.startsWith('API_ERROR:')) {
+            showUploadStatus(
+              'error',
+              'Erreur de l\'API Infomaniak',
+              `${err.message.replace('API_ERROR:', '')}. Vérifiez votre Jeton API, le Drive ID (${driveId}) et le Dossier ID (${directoryId}).`
+            );
+          } else {
+            // Erreur réseau ou blocage CORS navigateur
+            showUploadStatus(
+              'warning',
+              'Envoi direct bloqué par le navigateur (CORS)',
+              'Pour des raisons de sécurité, les navigateurs web bloquent souvent les requêtes directes vers api.infomaniak.com (politique CORS). Solution immédiate : cliquez sur "Partager vers l\'app kDrive / Télécharger PDF" ci-dessous pour envoyer directement le PDF dans votre application kDrive, ou utilisez un petit serveur proxy pour l\'API.'
+            );
+          }
+          showToast('Échec de l\'envoi direct.', 'error');
+        } finally {
+          setProcessing(false);
+        }
+      }
+
+      /**
+       * Partage natif (Web Share API vers l'app kDrive) ou téléchargement direct
+       */
+      async function handleShareOrDownload() {
+        if (state.pages.length === 0) return;
+
+        setProcessing(true);
+        try {
+          showToast('Création du PDF en cours...', 'info');
+          const { blob: pdfBlob, fileName } = await generatePdfBlob();
+          const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+          // Tentative de partage natif smartphone (permet de choisir l'app kDrive)
+          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            try {
+              await navigator.share({
+                files: [pdfFile],
+                title: fileName,
+                text: `Document scanné avec kDrive Scanner (${fileName})`,
+              });
+              showToast('Partage effectué !', 'success');
+              return;
+            } catch (shareErr) {
+              // Si l'utilisateur annule le partage, on ne télécharge pas forcément
+              if (shareErr.name === 'AbortError') {
+                showToast('Partage annulé.', 'info');
+                return;
+              }
+            }
+          }
+
+          // Fallback : téléchargement direct du PDF
+          const blobUrl = URL.createObjectURL(pdfBlob);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+
+          showToast(`PDF téléchargé : ${fileName}`, 'success');
+        } catch (err) {
+          console.error('Erreur génération PDF:', err);
+          showToast('Impossible de générer le PDF.', 'error');
+        } finally {
+          setProcessing(false);
+        }
+      // Soumission du formulaire de connexion / paramètres
+      dom.loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = dom.inputUsername.value.trim();
+        if (!username) {
+          showToast('Veuillez saisir votre nom ou identifiant.', 'warning');
+          return;
+        }
+
+        const session = {
+          username,
+          token: dom.inputToken.value.trim(),
+          proxyUrl: dom.inputProxyUrl.value.trim(),
+          driveId: dom.inputDriveId.value.trim() || '4754980',
+          directoryId: dom.inputDirId.value.trim() || '30',
+        };
+
+        const wasEditing = state.isEditingSettings;
+        state.isEditingSettings = false;
+        saveSession(session);
+        if (!dom.inputFilename.value.trim()) {
+          dom.inputFilename.value = generateDefaultFilename();
+        }
+        updateScreenView();
+        showToast(wasEditing ? 'Paramètres mis à jour !' : `Bienvenue, ${username} !`, 'success');
+      });
+
+      // Ouvrir les paramètres depuis le scanner
+      dom.settingsBtn.addEventListener('click', () => {
+        state.isEditingSettings = true;
+        updateScreenView();
+      });
+
+      // Annuler l'édition des paramètres
+      dom.btnCancelSettings.addEventListener('click', () => {
+        state.isEditingSettings = false;
+        updateScreenView();
+      });
+
+      // Déconnexion
+      dom.logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state.session = null;
+        state.isEditingSettings = false;
+        dom.inputFilename.value = '';
+        hideUploadStatus();
+        updateScreenView();
+        showToast('Vous avez été déconnecté.', 'info');
+      });
+
+      // Déclenchement caméra et galerie
+      dom.btnScanCamera.addEventListener('click', () => dom.cameraInput.click());
+      dom.btnImportGallery.addEventListener('click', () => dom.galleryInput.click());
+
+      dom.cameraInput.addEventListener('change', (e) => {
+        handleFilesSelected(e.target.files);
+        e.target.value = ''; // Permet de reprendre une photo immédiatement
+      });
+
+      dom.galleryInput.addEventListener('change', (e) => {
+        handleFilesSelected(e.target.files);
+        e.target.value = '';
+      });
+
+      // Réinitialiser le nom de fichier
+      dom.btnResetFilename.addEventListener('click', () => {
+        dom.inputFilename.value = generateDefaultFilename();
+        showToast('Nom de fichier réinitialisé.', 'info');
+      });
+
+      // Tout effacer
+      dom.btnClearAll.addEventListener('click', () => {
+        state.pages = [];
+        renderPages();
+        hideUploadStatus();
+        showToast('Toutes les pages ont été effacées.', 'info');
+      });
+
+      // Boutons d'export / envoi
+      dom.btnUploadKdrive.addEventListener('click', handleUploadToKdrive);
+      dom.btnSharePdf.addEventListener('click', handleSharePdf);
+      dom.btnDownloadPdf.addEventListener('click', handleDownloadPdf);
+      /* =========================================================
+         INITIALISATION AU CHARGEMENT
+         ========================================================= */
+      loadSession();
+      updateScreenView();
+      renderPages();
+    })();
+  </script>
+</body>
+</html>

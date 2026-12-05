@@ -1,0 +1,17 @@
+{
+  "name": "kDrive Scanner",
+  "short_name": "kDrive Scan",
+  "description": "Scanner multi-pages vers kDrive Infomaniak",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0098ff",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Infomaniak_logo.svg/512px-Infomaniak_logo.svg.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
