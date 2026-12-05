@@ -45,7 +45,7 @@
       background-color: #E2E8F0;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Simulation d'écran smartphone sur ordinateur, plein écran sur mobile */
+    /* Simulation d'Ã©cran smartphone sur ordinateur, plein Ã©cran sur mobile */
     .app-shell {
       background-color: #F8FAFC;
       min-height: 100dvh;
@@ -82,7 +82,7 @@
   <div id="app" class="app-shell w-full max-w-[480px] flex flex-col relative">
 
     <!-- =========================================================
-         ÉCRAN 1 : CONNEXION / IDENTIFICATION
+         Ã‰CRAN 1 : CONNEXION / IDENTIFICATION
          ========================================================= -->
     <section id="login-screen" class="flex-1 flex flex-col justify-center p-6">
       <div class="text-center mb-8">
@@ -94,7 +94,7 @@
           </svg>
         </div>
         <h1 class="text-2xl font-bold text-slate-900 tracking-tight">kDrive Scanner</h1>
-        <p class="text-sm text-slate-500 mt-1">Numérisez et envoyez vos documents sur Infomaniak kDrive</p>
+        <p class="text-sm text-slate-500 mt-1">NumÃ©risez et envoyez vos documents sur Infomaniak kDrive</p>
       </div>
 
       <!-- Carte de formulaire -->
@@ -112,7 +112,7 @@
             autocomplete="username"
             class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive focus:border-kdrive transition text-sm"
           />
-          <p class="text-xs text-slate-400 mt-1">Utilisé automatiquement pour nommer vos fichiers PDF.</p>
+          <p class="text-xs text-slate-400 mt-1">UtilisÃ© automatiquement pour nommer vos fichiers PDF.</p>
         </div>
 
         <!-- Jeton API Infomaniak -->
@@ -134,7 +134,7 @@
               aria-label="Afficher ou masquer le jeton"
               class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600 rounded-lg"
             >
-              <!-- Icône œil -->
+              <!-- IcÃ´ne Å“il -->
               <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -147,7 +147,7 @@
         <!-- URL du proxy Cloudflare Worker -->
         <div>
           <label for="input-proxy-url" class="block text-sm font-semibold text-slate-700 mb-1.5">
-            URL du proxy Cloudflare Worker <span class="text-xs font-normal text-slate-400">(Recommandé)</span>
+            URL du proxy Cloudflare Worker <span class="text-xs font-normal text-slate-400">(RecommandÃ©)</span>
           </label>
           <input
             type="url"
@@ -156,18 +156,18 @@
             class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive focus:border-kdrive transition text-sm"
           />
           <p class="text-xs text-slate-400 mt-1">
-            Permet d'éviter le blocage CORS du navigateur. Si laissé vide, l'application utilise <code class="text-slate-600">https://api.infomaniak.com</code> par défaut.
+            Permet d'Ã©viter le blocage CORS du navigateur. Si laissÃ© vide, l'application utilise <code class="text-slate-600">https://api.infomaniak.com</code> par dÃ©faut.
           </p>
         </div>
 
-        <!-- Paramètres avancés repliables -->
+        <!-- ParamÃ¨tres avancÃ©s repliables -->
         <div class="border-t border-slate-100 pt-3">
           <button
             type="button"
             id="toggle-advanced-btn"
             class="w-full flex items-center justify-between text-sm font-medium text-slate-600 hover:text-kdrive py-1 transition"
           >
-            <span>Paramètres avancés kDrive</span>
+            <span>ParamÃ¨tres avancÃ©s kDrive</span>
             <svg id="advanced-chevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
             </svg>
@@ -207,7 +207,7 @@
           </svg>
         </button>
 
-        <!-- Bouton Annuler (affiché uniquement lors de l'édition des paramètres) -->
+        <!-- Bouton Annuler (affichÃ© uniquement lors de l'Ã©dition des paramÃ¨tres) -->
         <button
           type="button"
           id="btn-cancel-settings"
@@ -219,11 +219,11 @@
     </section>
 
     <!-- =========================================================
-         ÉCRAN 2 : INTERFACE PRINCIPALE DE SCAN
+         Ã‰CRAN 2 : INTERFACE PRINCIPALE DE SCAN
          ========================================================= -->
     <section id="scanner-screen" class="hidden flex-1 flex flex-col">
 
-      <!-- En-tête fixe -->
+      <!-- En-tÃªte fixe -->
       <header class="bg-white border-b border-slate-100 px-4 py-3.5 sticky top-0 z-20 flex items-center justify-between gap-2 shadow-sm">
         <div class="flex items-center gap-3 min-w-0">
           <div class="w-10 h-10 rounded-xl bg-kdrive-light text-kdrive flex items-center justify-center shrink-0 font-bold text-base" id="header-avatar">
@@ -243,8 +243,8 @@
             type="button"
             id="settings-btn"
             class="p-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-kdrive-light hover:text-kdrive transition"
-            title="Paramètres et Proxy"
-            aria-label="Paramètres"
+            title="ParamÃ¨tres et Proxy"
+            aria-label="ParamÃ¨tres"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -256,8 +256,8 @@
             type="button"
             id="logout-btn"
             class="p-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-red-50 hover:text-red-600 transition"
-            title="Déconnexion"
-            aria-label="Déconnexion"
+            title="DÃ©connexion"
+            aria-label="DÃ©connexion"
           >
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -266,10 +266,10 @@
         </div>
       </header>
 
-      <!-- Zone défilante principale -->
+      <!-- Zone dÃ©filante principale -->
       <main class="flex-1 p-4 space-y-5 overflow-y-auto pb-44">
 
-        <!-- Inputs fichiers cachés -->
+        <!-- Inputs fichiers cachÃ©s -->
         <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" />
         <input type="file" id="gallery-input" accept="image/*" multiple class="hidden" />
 
@@ -310,7 +310,7 @@
               id="btn-reset-filename"
               class="text-xs text-kdrive hover:underline font-medium"
             >
-              Réinitialiser
+              RÃ©initialiser
             </button>
           </div>
           <input
@@ -320,10 +320,10 @@
           />
         </div>
 
-        <!-- En-tête de la liste des pages -->
+        <!-- En-tÃªte de la liste des pages -->
         <div class="flex items-center justify-between px-1">
           <h3 class="text-sm font-bold text-slate-800">
-            Pages scannées <span id="pages-count" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-kdrive-light text-kdrive">0</span>
+            Pages scannÃ©es <span id="pages-count" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-kdrive-light text-kdrive">0</span>
           </h3>
           <button
             type="button"
@@ -334,18 +334,18 @@
           </button>
         </div>
 
-        <!-- État vide -->
+        <!-- Ã‰tat vide -->
         <div id="empty-state" class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
           <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
           </div>
-          <p class="text-sm font-semibold text-slate-700">Aucune page scannée</p>
-          <p class="text-xs text-slate-400 mt-1">Utilisez l'appareil photo ou la galerie pour ajouter des pages à votre document PDF.</p>
+          <p class="text-sm font-semibold text-slate-700">Aucune page scannÃ©e</p>
+          <p class="text-xs text-slate-400 mt-1">Utilisez l'appareil photo ou la galerie pour ajouter des pages Ã  votre document PDF.</p>
         </div>
 
-        <!-- Liste des pages scannées -->
+        <!-- Liste des pages scannÃ©es -->
         <div id="pages-list" class="space-y-4"></div>
 
         <!-- Zone d'alerte CORS / Statut d'envoi -->
@@ -373,7 +373,7 @@
         </div>
       </main>
 
-      <!-- Barre d'actions fixe en bas d'écran -->
+      <!-- Barre d'actions fixe en bas d'Ã©cran -->
       <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 space-y-2.5 z-20 shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
         <button
           type="button"
@@ -409,13 +409,13 @@
             <svg class="w-4 h-4 text-kdrive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            <span>Télécharger</span>
+            <span>TÃ©lÃ©charger</span>
           </button>
         </div>
       </footer>
     </section>
 
-    <!-- Conteneur de Toasts (notifications discrètes) -->
+    <!-- Conteneur de Toasts (notifications discrÃ¨tes) -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[440px] z-50 space-y-2 pointer-events-none"></div>
   </div>
 
@@ -426,10 +426,10 @@
     (function () {
       'use strict';
 
-      // Clé de stockage localStorage
+      // ClÃ© de stockage localStorage
       const STORAGE_KEY = 'kdrive_scanner_session_v1';
 
-      // État global de l'application
+      // Ã‰tat global de l'application
       const state = {
         session: null, // { username, token, proxyUrl, driveId, directoryId }
         pages: [],     // [{ id, originalDataUrl, previewDataUrl, rotation, bwFilter }]
@@ -437,7 +437,7 @@
         isEditingSettings: false,
       };
 
-      // Références DOM
+      // RÃ©fÃ©rences DOM
       const dom = {
         loginScreen: document.getElementById('login-screen'),
         scannerScreen: document.getElementById('scanner-screen'),
@@ -492,7 +492,7 @@
          ========================================================= */
 
       /**
-       * Génère le nom de fichier par défaut : Scan_YYYY-MM-DD_HH-mm.pdf
+       * GÃ©nÃ¨re le nom de fichier par dÃ©faut : Scan_YYYY-MM-DD_HH-mm.pdf
        */
       function generateDefaultFilename() {
         const now = new Date();
@@ -503,7 +503,7 @@
       }
 
       /**
-       * Génère le nom de fichier par défaut : YYYY-MM-DD_HHhMM_Scan_[Utilisateur].pdf
+       * GÃ©nÃ¨re le nom de fichier par dÃ©faut : YYYY-MM-DD_HHhMM_Scan_[Utilisateur].pdf
        */
       function generateDefaultFilename(username) {
         const now = new Date();
@@ -549,7 +549,7 @@
       }
 
       /**
-       * Affiche l'écran approprié selon l'état de connexion
+       * Affiche l'Ã©cran appropriÃ© selon l'Ã©tat de connexion
        */
       function updateScreenView() {
         if (state.session && !state.isEditingSettings) {
@@ -560,7 +560,7 @@
           dom.headerAvatar.textContent = state.session.username.charAt(0).toUpperCase();
           dom.headerTarget.textContent = `kDrive #${state.session.driveId} / Dossier #${state.session.directoryId}`;
 
-          // Badge d'état du proxy Cloudflare
+          // Badge d'Ã©tat du proxy Cloudflare
           const hasProxy = Boolean(state.session.proxyUrl && state.session.proxyUrl.trim());
           dom.proxyStatusBadge.textContent = hasProxy ? 'Proxy actif' : 'API directe';
           dom.proxyStatusBadge.className = hasProxy
@@ -580,7 +580,7 @@
             dom.inputProxyUrl.value = state.session.proxyUrl || '';
             dom.inputDriveId.value = state.session.driveId || '4754980';
             dom.inputDirId.value = state.session.directoryId || '30';
-            dom.btnSubmitLoginText.textContent = 'Enregistrer les paramètres';
+            dom.btnSubmitLoginText.textContent = 'Enregistrer les paramÃ¨tres';
             dom.btnCancelSettings.classList.remove('hidden');
           } else {
             dom.btnSubmitLoginText.textContent = 'Se connecter';
@@ -608,15 +608,15 @@
       /**
        * Applique la rotation (0, 90, 180, 270) et le filtre "Scan N&B / Contraste"
        * @param {string} dataUrl - Image source
-       * @param {number} rotation - Angle en degrés
-       * @param {boolean} bwFilter - Active le filtre document N&B haute lisibilité
-       * @param {number} maxDim - Dimension maximale pour optimiser la mémoire/PDF
-       * @returns {Promise<string>} DataURL JPEG traitée
+       * @param {number} rotation - Angle en degrÃ©s
+       * @param {boolean} bwFilter - Active le filtre document N&B haute lisibilitÃ©
+       * @param {number} maxDim - Dimension maximale pour optimiser la mÃ©moire/PDF
+       * @returns {Promise<string>} DataURL JPEG traitÃ©e
        */
       async function processImageCanvas(dataUrl, rotation = 0, bwFilter = false, maxDim = 1800) {
         const img = await loadImage(dataUrl);
 
-        // Redimensionnement proportionnel pour éviter les images trop lourdes
+        // Redimensionnement proportionnel pour Ã©viter les images trop lourdes
         let width = img.naturalWidth;
         let height = img.naturalHeight;
         if (width > maxDim || height > maxDim) {
@@ -628,7 +628,7 @@
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
 
-        // Inversion largeur/hauteur si rotation de 90° ou 270°
+        // Inversion largeur/hauteur si rotation de 90Â° ou 270Â°
         const rad = (rotation * Math.PI) / 180;
         if (rotation === 90 || rotation === 270) {
           canvas.width = height;
@@ -638,7 +638,7 @@
           canvas.height = height;
         }
 
-        // Fond blanc pour éviter les artefacts de transparence en JPEG
+        // Fond blanc pour Ã©viter les artefacts de transparence en JPEG
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -653,12 +653,12 @@
           const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
           const data = imageData.data;
           const contrast = 1.65; // Renforcement du contraste
-          const brightness = 15; // Légère luminosité pour blanchir le papier
+          const brightness = 15; // LÃ©gÃ¨re luminositÃ© pour blanchir le papier
 
           for (let i = 0; i < data.length; i += 4) {
             // Luminance perceptuelle (niveaux de gris)
             let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-            // Contraste + luminosité
+            // Contraste + luminositÃ©
             gray = (gray - 128) * contrast + 128 + brightness;
             // Nettoyage des blancs (papier) et noirs (encre)
             if (gray > 215) gray = 255;
@@ -688,7 +688,7 @@
       }
 
       /**
-       * Ajoute un ou plusieurs fichiers images à la liste des pages
+       * Ajoute un ou plusieurs fichiers images Ã  la liste des pages
        */
       async function handleFilesSelected(fileList) {
         if (!fileList || fileList.length === 0) return;
@@ -715,7 +715,7 @@
 
         renderPages();
         hideUploadStatus();
-        showToast('Page(s) ajoutée(s) avec succès !', 'success');
+        showToast('Page(s) ajoutÃ©e(s) avec succÃ¨s !', 'success');
       }
 
       /* =========================================================
@@ -745,7 +745,7 @@
           card.className = 'bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden';
 
           card.innerHTML = `
-            <!-- En-tête de la carte page -->
+            <!-- En-tÃªte de la carte page -->
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full bg-kdrive text-white text-xs font-bold">Page ${index + 1}</span>
@@ -764,16 +764,16 @@
               </div>
             </div>
 
-            <!-- Aperçu de la page -->
+            <!-- AperÃ§u de la page -->
             <div class="p-3 bg-slate-100/70 flex justify-center">
               <img src="${page.previewDataUrl}" alt="Page ${index + 1}" class="max-h-72 w-auto rounded-lg shadow-sm object-contain bg-white" />
             </div>
 
-            <!-- Barre d'outils d'édition -->
+            <!-- Barre d'outils d'Ã©dition -->
             <div class="p-3 grid grid-cols-2 gap-2 border-t border-slate-100">
               <button type="button" data-action="rotate" data-index="${index}" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                 <svg class="w-4 h-4 text-kdrive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-                <span>Pivoter 90°</span>
+                <span>Pivoter 90Â°</span>
               </button>
               <button type="button" data-action="bw" data-index="${index}" class="py-2 px-3 rounded-xl ${page.bwFilter ? 'bg-slate-800 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
@@ -787,7 +787,7 @@
       }
 
       /**
-       * Gère les clics sur les boutons d'action d'une page
+       * GÃ¨re les clics sur les boutons d'action d'une page
        */
       dom.pagesList.addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-action]');
@@ -801,7 +801,7 @@
         if (action === 'delete') {
           state.pages.splice(index, 1);
           renderPages();
-          showToast('Page supprimée.', 'info');
+          showToast('Page supprimÃ©e.', 'info');
         } else if (action === 'up' && index > 0) {
           [state.pages[index - 1], state.pages[index]] = [state.pages[index], state.pages[index - 1]];
           renderPages();
@@ -820,16 +820,16 @@
       });
 
       /* =========================================================
-         GÉNÉRATION DU PDF A4 AVEC jsPDF
+         GÃ‰NÃ‰RATION DU PDF A4 AVEC jsPDF
          ========================================================= */
 
       /**
-       * Compile toutes les pages en un Blob PDF format A4 optimisé
+       * Compile toutes les pages en un Blob PDF format A4 optimisÃ©
        * @returns {Promise<{ blob: Blob, fileName: string }>}
        */
       async function generatePdfBlob() {
         if (!window.jspdf || !window.jspdf.jsPDF) {
-          throw new Error('La bibliothèque jsPDF n\'est pas chargée.');
+          throw new Error('La bibliothÃ¨que jsPDF n\'est pas chargÃ©e.');
         }
 
         const { jsPDF } = window.jspdf;
@@ -851,7 +851,7 @@
           const imgData = state.pages[i].previewDataUrl;
           const img = await loadImage(imgData);
 
-          // Calcul du ratio pour centrer l'image sans déformation dans la page A4
+          // Calcul du ratio pour centrer l'image sans dÃ©formation dans la page A4
           const imgRatio = img.naturalWidth / img.naturalHeight;
           const boxRatio = maxW / maxH;
 
@@ -934,7 +934,7 @@
           showUploadStatus(
             'warning',
             'Jeton API manquant',
-            'Vous n\'avez pas renseigné de Jeton API Infomaniak. Ouvrez les paramètres (icône engrenage) pour ajouter votre jeton, ou utilisez "Partager le PDF" / "Télécharger" ci-dessous.'
+            'Vous n\'avez pas renseignÃ© de Jeton API Infomaniak. Ouvrez les paramÃ¨tres (icÃ´ne engrenage) pour ajouter votre jeton, ou utilisez "Partager le PDF" / "TÃ©lÃ©charger" ci-dessous.'
           );
           showToast('Jeton API requis pour l\'envoi direct.', 'warning');
           return;
@@ -942,12 +942,12 @@
 
         setProcessing(true);
         try {
-          showUploadStatus('loading', 'Génération du PDF...', 'Compilation de vos pages au format A4.', 30);
+          showUploadStatus('loading', 'GÃ©nÃ©ration du PDF...', 'Compilation de vos pages au format A4.', 30);
           const { blob: pdfBlob, fileName } = await generatePdfBlob();
 
-          showUploadStatus('loading', 'Envoi vers kDrive...', `Téléversement de "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko)...`, 65);
+          showUploadStatus('loading', 'Envoi vers kDrive...', `TÃ©lÃ©versement de "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko)...`, 65);
 
-          // Utilisation du proxy Cloudflare (sans slash final) ou de l'API Infomaniak par défaut
+          // Utilisation du proxy Cloudflare (sans slash final) ou de l'API Infomaniak par dÃ©faut
           const baseUrl = (proxyUrl && proxyUrl.trim())
             ? proxyUrl.trim().replace(/\/+$/, '')
             : 'https://api.infomaniak.com';
@@ -976,28 +976,28 @@
 
           showUploadStatus(
             'success',
-            'Document envoyé sur kDrive !',
-            `Le fichier "${fileName}" a été enregistré dans kDrive #${driveId} (Dossier #${directoryId}).`,
+            'Document envoyÃ© sur kDrive !',
+            `Le fichier "${fileName}" a Ã©tÃ© enregistrÃ© dans kDrive #${driveId} (Dossier #${directoryId}).`,
             100,
             true
           );
-          showToast('Fichier enregistré sur kDrive !', 'success');
+          showToast('Fichier enregistrÃ© sur kDrive !', 'success');
         } catch (err) {
           console.error('Erreur upload kDrive:', err);
           if (err.message && err.message.startsWith('API_ERROR:')) {
             showUploadStatus(
               'error',
               'Erreur de l\'API Infomaniak',
-              `${err.message.replace('API_ERROR:', '')}. Vérifiez votre Jeton API, le Drive ID (${driveId}) et le Dossier ID (${directoryId}).`
+              `${err.message.replace('API_ERROR:', '')}. VÃ©rifiez votre Jeton API, le Drive ID (${driveId}) et le Dossier ID (${directoryId}).`
             );
           } else {
             showUploadStatus(
               'warning',
-              'Erreur réseau ou blocage CORS',
-              'Impossible de joindre le serveur. Vérifiez l\'URL de votre Worker Cloudflare dans les paramètres (icône engrenage en haut à droite), ou utilisez le bouton "Partager le PDF" ci-dessous pour envoyer directement le fichier vers l\'application mobile kDrive.'
+              'Erreur rÃ©seau ou blocage CORS',
+              'Impossible de joindre le serveur. VÃ©rifiez l\'URL de votre Worker Cloudflare dans les paramÃ¨tres (icÃ´ne engrenage en haut Ã  droite), ou utilisez le bouton "Partager le PDF" ci-dessous pour envoyer directement le fichier vers l\'application mobile kDrive.'
             );
           }
-          showToast('Échec de l\'envoi direct.', 'error');
+          showToast('Ã‰chec de l\'envoi direct.', 'error');
         } finally {
           setProcessing(false);
         }
@@ -1011,7 +1011,7 @@
 
         setProcessing(true);
         try {
-          showToast('Création du PDF pour le partage...', 'info');
+          showToast('CrÃ©ation du PDF pour le partage...', 'info');
           const { blob: pdfBlob, fileName } = await generatePdfBlob();
           const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
 
@@ -1020,43 +1020,43 @@
               await navigator.share({
                 files: [pdfFile],
                 title: fileName,
-                text: `Document scanné avec kDrive Scanner (${fileName})`,
+                text: `Document scannÃ© avec kDrive Scanner (${fileName})`,
               });
-              showToast('Partage effectué !', 'success');
+              showToast('Partage effectuÃ© !', 'success');
               return;
             } catch (shareErr) {
               if (shareErr.name === 'AbortError') {
-                showToast('Partage annulé.', 'info');
+                showToast('Partage annulÃ©.', 'info');
                 return;
               }
             }
           }
 
-          showToast('Partage natif non supporté ici, téléchargement lancé...', 'warning');
+          showToast('Partage natif non supportÃ© ici, tÃ©lÃ©chargement lancÃ©...', 'warning');
           triggerBlobDownload(pdfBlob, fileName);
         } catch (err) {
           console.error('Erreur partage PDF:', err);
-          showToast('Impossible de générer le PDF.', 'error');
+          showToast('Impossible de gÃ©nÃ©rer le PDF.', 'error');
         } finally {
           setProcessing(false);
         }
       }
 
       /**
-       * Téléchargement direct du PDF sur l'appareil
+       * TÃ©lÃ©chargement direct du PDF sur l'appareil
        */
       async function handleDownloadPdf() {
         if (state.pages.length === 0) return;
 
         setProcessing(true);
         try {
-          showToast('Génération du PDF...', 'info');
+          showToast('GÃ©nÃ©ration du PDF...', 'info');
           const { blob: pdfBlob, fileName } = await generatePdfBlob();
           triggerBlobDownload(pdfBlob, fileName);
-          showToast(`PDF téléchargé : ${fileName}`, 'success');
+          showToast(`PDF tÃ©lÃ©chargÃ© : ${fileName}`, 'success');
         } catch (err) {
-          console.error('Erreur téléchargement PDF:', err);
-          showToast('Impossible de générer le PDF.', 'error');
+          console.error('Erreur tÃ©lÃ©chargement PDF:', err);
+          showToast('Impossible de gÃ©nÃ©rer le PDF.', 'error');
         } finally {
           setProcessing(false);
         }
@@ -1126,7 +1126,7 @@
           showUploadStatus(
             'warning',
             'Jeton API manquant',
-            'Vous n\'avez pas renseigné de Jeton API Infomaniak lors de la connexion. Déconnectez-vous pour ajouter un jeton, ou utilisez le bouton "Partager vers l\'app kDrive / Télécharger PDF" ci-dessous.'
+            'Vous n\'avez pas renseignÃ© de Jeton API Infomaniak lors de la connexion. DÃ©connectez-vous pour ajouter un jeton, ou utilisez le bouton "Partager vers l\'app kDrive / TÃ©lÃ©charger PDF" ci-dessous.'
           );
           showToast('Jeton API requis pour l\'envoi direct.', 'warning');
           return;
@@ -1134,10 +1134,10 @@
 
         setProcessing(true);
         try {
-          showUploadStatus('loading', 'Génération du PDF...', 'Compilation de vos pages au format A4.', 30);
+          showUploadStatus('loading', 'GÃ©nÃ©ration du PDF...', 'Compilation de vos pages au format A4.', 30);
           const { blob: pdfBlob, fileName } = await generatePdfBlob();
 
-          showUploadStatus('loading', 'Envoi vers kDrive...', `Téléversement de "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko)...`, 65);
+          showUploadStatus('loading', 'Envoi vers kDrive...', `TÃ©lÃ©versement de "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko)...`, 65);
 
           const url = `https://api.infomaniak.com/3/drive/${encodeURIComponent(driveId)}/upload?directory_id=${encodeURIComponent(directoryId)}&file_name=${encodeURIComponent(fileName)}&total_size=${pdfBlob.size}&conflict=rename`;
 
@@ -1163,42 +1163,42 @@
 
           showUploadStatus(
             'success',
-            'Document envoyé sur kDrive !',
-            `Le fichier "${fileName}" a été enregistré dans kDrive #${driveId} (Dossier #${directoryId}).`,
+            'Document envoyÃ© sur kDrive !',
+            `Le fichier "${fileName}" a Ã©tÃ© enregistrÃ© dans kDrive #${driveId} (Dossier #${directoryId}).`,
             100
           );
-          showToast('Fichier enregistré sur kDrive !', 'success');
+          showToast('Fichier enregistrÃ© sur kDrive !', 'success');
         } catch (err) {
           console.error('Erreur upload kDrive:', err);
           if (err.message && err.message.startsWith('API_ERROR:')) {
             showUploadStatus(
               'error',
               'Erreur de l\'API Infomaniak',
-              `${err.message.replace('API_ERROR:', '')}. Vérifiez votre Jeton API, le Drive ID (${driveId}) et le Dossier ID (${directoryId}).`
+              `${err.message.replace('API_ERROR:', '')}. VÃ©rifiez votre Jeton API, le Drive ID (${driveId}) et le Dossier ID (${directoryId}).`
             );
           } else {
-            // Erreur réseau ou blocage CORS navigateur
+            // Erreur rÃ©seau ou blocage CORS navigateur
             showUploadStatus(
               'warning',
-              'Envoi direct bloqué par le navigateur (CORS)',
-              'Pour des raisons de sécurité, les navigateurs web bloquent souvent les requêtes directes vers api.infomaniak.com (politique CORS). Solution immédiate : cliquez sur "Partager vers l\'app kDrive / Télécharger PDF" ci-dessous pour envoyer directement le PDF dans votre application kDrive, ou utilisez un petit serveur proxy pour l\'API.'
+              'Envoi direct bloquÃ© par le navigateur (CORS)',
+              'Pour des raisons de sÃ©curitÃ©, les navigateurs web bloquent souvent les requÃªtes directes vers api.infomaniak.com (politique CORS). Solution immÃ©diate : cliquez sur "Partager vers l\'app kDrive / TÃ©lÃ©charger PDF" ci-dessous pour envoyer directement le PDF dans votre application kDrive, ou utilisez un petit serveur proxy pour l\'API.'
             );
           }
-          showToast('Échec de l\'envoi direct.', 'error');
+          showToast('Ã‰chec de l\'envoi direct.', 'error');
         } finally {
           setProcessing(false);
         }
       }
 
       /**
-       * Partage natif (Web Share API vers l'app kDrive) ou téléchargement direct
+       * Partage natif (Web Share API vers l'app kDrive) ou tÃ©lÃ©chargement direct
        */
       async function handleShareOrDownload() {
         if (state.pages.length === 0) return;
 
         setProcessing(true);
         try {
-          showToast('Création du PDF en cours...', 'info');
+          showToast('CrÃ©ation du PDF en cours...', 'info');
           const { blob: pdfBlob, fileName } = await generatePdfBlob();
           const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
 
@@ -1208,20 +1208,20 @@
               await navigator.share({
                 files: [pdfFile],
                 title: fileName,
-                text: `Document scanné avec kDrive Scanner (${fileName})`,
+                text: `Document scannÃ© avec kDrive Scanner (${fileName})`,
               });
-              showToast('Partage effectué !', 'success');
+              showToast('Partage effectuÃ© !', 'success');
               return;
             } catch (shareErr) {
-              // Si l'utilisateur annule le partage, on ne télécharge pas forcément
+              // Si l'utilisateur annule le partage, on ne tÃ©lÃ©charge pas forcÃ©ment
               if (shareErr.name === 'AbortError') {
-                showToast('Partage annulé.', 'info');
+                showToast('Partage annulÃ©.', 'info');
                 return;
               }
             }
           }
 
-          // Fallback : téléchargement direct du PDF
+          // Fallback : tÃ©lÃ©chargement direct du PDF
           const blobUrl = URL.createObjectURL(pdfBlob);
           const a = document.createElement('a');
           a.href = blobUrl;
@@ -1231,14 +1231,14 @@
           a.remove();
           setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
 
-          showToast(`PDF téléchargé : ${fileName}`, 'success');
+          showToast(`PDF tÃ©lÃ©chargÃ© : ${fileName}`, 'success');
         } catch (err) {
-          console.error('Erreur génération PDF:', err);
-          showToast('Impossible de générer le PDF.', 'error');
+          console.error('Erreur gÃ©nÃ©ration PDF:', err);
+          showToast('Impossible de gÃ©nÃ©rer le PDF.', 'error');
         } finally {
           setProcessing(false);
         }
-      // Soumission du formulaire de connexion / paramètres
+      // Soumission du formulaire de connexion / paramÃ¨tres
       dom.loginForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const username = dom.inputUsername.value.trim();
@@ -1262,22 +1262,22 @@
           dom.inputFilename.value = generateDefaultFilename();
         }
         updateScreenView();
-        showToast(wasEditing ? 'Paramètres mis à jour !' : `Bienvenue, ${username} !`, 'success');
+        showToast(wasEditing ? 'ParamÃ¨tres mis Ã  jour !' : `Bienvenue, ${username} !`, 'success');
       });
 
-      // Ouvrir les paramètres depuis le scanner
+      // Ouvrir les paramÃ¨tres depuis le scanner
       dom.settingsBtn.addEventListener('click', () => {
         state.isEditingSettings = true;
         updateScreenView();
       });
 
-      // Annuler l'édition des paramètres
+      // Annuler l'Ã©dition des paramÃ¨tres
       dom.btnCancelSettings.addEventListener('click', () => {
         state.isEditingSettings = false;
         updateScreenView();
       });
 
-      // Déconnexion
+      // DÃ©connexion
       dom.logoutBtn.addEventListener('click', () => {
         localStorage.removeItem(STORAGE_KEY);
         state.session = null;
@@ -1285,16 +1285,16 @@
         dom.inputFilename.value = '';
         hideUploadStatus();
         updateScreenView();
-        showToast('Vous avez été déconnecté.', 'info');
+        showToast('Vous avez Ã©tÃ© dÃ©connectÃ©.', 'info');
       });
 
-      // Déclenchement caméra et galerie
+      // DÃ©clenchement camÃ©ra et galerie
       dom.btnScanCamera.addEventListener('click', () => dom.cameraInput.click());
       dom.btnImportGallery.addEventListener('click', () => dom.galleryInput.click());
 
       dom.cameraInput.addEventListener('change', (e) => {
         handleFilesSelected(e.target.files);
-        e.target.value = ''; // Permet de reprendre une photo immédiatement
+        e.target.value = ''; // Permet de reprendre une photo immÃ©diatement
       });
 
       dom.galleryInput.addEventListener('change', (e) => {
@@ -1302,10 +1302,10 @@
         e.target.value = '';
       });
 
-      // Réinitialiser le nom de fichier
+      // RÃ©initialiser le nom de fichier
       dom.btnResetFilename.addEventListener('click', () => {
         dom.inputFilename.value = generateDefaultFilename();
-        showToast('Nom de fichier réinitialisé.', 'info');
+        showToast('Nom de fichier rÃ©initialisÃ©.', 'info');
       });
 
       // Tout effacer
@@ -1313,7 +1313,7 @@
         state.pages = [];
         renderPages();
         hideUploadStatus();
-        showToast('Toutes les pages ont été effacées.', 'info');
+        showToast('Toutes les pages ont Ã©tÃ© effacÃ©es.', 'info');
       });
 
       // Boutons d'export / envoi
