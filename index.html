@@ -515,7 +515,7 @@
       /**
        * Génère le nom de fichier par défaut : YYYY-MM-DD_HHhMM_Scan_[Utilisateur].pdf
        */
-      function generateDefaultFilename(username) {
+      function generateDefaultFilename(username = state.session && state.session.username) {
         const now = new Date();
         const pad = (n) => String(n).padStart(2, '0');
         const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
