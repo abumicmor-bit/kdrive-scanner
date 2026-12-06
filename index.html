@@ -45,7 +45,6 @@
       background-color: #E2E8F0;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Simulation d'écran smartphone sur ordinateur, plein écran sur mobile */
     .app-shell {
       background-color: #F8FAFC;
       min-height: 100dvh;
@@ -60,7 +59,6 @@
         overflow: hidden;
       }
     }
-    /* Animation douce pour les toasts */
     @keyframes slideUpFade {
       from {
         opacity: 0;
@@ -78,15 +76,13 @@
 </head>
 <body class="text-slate-800 antialiased flex justify-center items-start">
 
-  <!-- Conteneur principal mobile-first (max 480px sur desktop) -->
   <div id="app" class="app-shell w-full max-w-[480px] flex flex-col relative">
 
     <!-- =========================================================
-         ÉCRAN 1 : CONNEXION / IDENTIFICATION
+         ÉCRAN 1 : CONNEXION / PARAMÈTRES
          ========================================================= -->
     <section id="login-screen" class="flex-1 flex flex-col justify-center p-6">
       <div class="text-center mb-8">
-        <!-- Logo kDrive Scanner -->
         <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-kdrive text-white flex items-center justify-center shadow-lg shadow-sky-200">
           <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 8V6a2 2 0 012-2h2M17 4h2a2 2 0 012 2v2M21 16v2a2 2 0 01-2 2h-2M7 20H5a2 2 0 01-2-2v-2" />
@@ -94,12 +90,10 @@
           </svg>
         </div>
         <h1 class="text-2xl font-bold text-slate-900 tracking-tight">kDrive Scanner</h1>
-        <p class="text-sm text-slate-500 mt-1">Numérisez et envoyez vos documents sur Infomaniak kDrive</p>
+        <p class="text-sm text-slate-500 mt-1">Numérisez et classez vos documents vers 00 À traiter</p>
       </div>
 
-      <!-- Carte de formulaire -->
       <form id="login-form" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-5">
-        <!-- Nom d'utilisateur -->
         <div>
           <label for="input-username" class="block text-sm font-semibold text-slate-700 mb-1.5">
             Nom ou identifiant <span class="text-red-500">*</span>
@@ -112,10 +106,9 @@
             autocomplete="username"
             class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive focus:border-kdrive transition text-sm"
           />
-          <p class="text-xs text-slate-400 mt-1">Utilisé automatiquement pour nommer vos fichiers PDF.</p>
+          <p class="text-xs text-slate-400 mt-1">Utilisé par défaut si aucun émetteur ni sujet n'est renseigné.</p>
         </div>
 
-        <!-- Jeton API Infomaniak -->
         <div>
           <label for="input-token" class="block text-sm font-semibold text-slate-700 mb-1.5">
             Jeton API Infomaniak <span class="text-xs font-normal text-slate-400">(Optionnel pour tester)</span>
@@ -134,7 +127,6 @@
               aria-label="Afficher ou masquer le jeton"
               class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-slate-600 rounded-lg"
             >
-              <!-- Icône œil -->
               <svg id="eye-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
@@ -144,7 +136,6 @@
           <p class="text-xs text-slate-400 mt-1">Requis uniquement pour l'envoi direct via l'API kDrive.</p>
         </div>
 
-        <!-- URL du proxy Cloudflare Worker -->
         <div>
           <label for="input-proxy-url" class="block text-sm font-semibold text-slate-700 mb-1.5">
             URL du proxy Cloudflare Worker <span class="text-xs font-normal text-slate-400">(Recommandé)</span>
@@ -152,15 +143,14 @@
           <input
             type="url"
             id="input-proxy-url"
-            placeholder="https://kdrive-proxy.votre-compte.workers.dev"
+            placeholder="https://kdriveproxy.abumicmor.workers.dev"
             class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive focus:border-kdrive transition text-sm"
           />
           <p class="text-xs text-slate-400 mt-1">
-            Permet d'éviter le blocage CORS du navigateur. Si laissé vide, l'application utilise <code class="text-slate-600">https://api.infomaniak.com</code> par défaut.
+            Évite le blocage CORS du navigateur. Si vide, utilise <code class="text-slate-600">https://api.infomaniak.com</code>.
           </p>
         </div>
 
-        <!-- Paramètres avancés repliables -->
         <div class="border-t border-slate-100 pt-3">
           <button
             type="button"
@@ -184,7 +174,7 @@
               />
             </div>
             <div>
-              <label for="input-dir-id" class="block text-xs font-semibold text-slate-600 mb-1">Dossier cible (Directory ID)</label>
+              <label for="input-dir-id" class="block text-xs font-semibold text-slate-600 mb-1">Dossier cible (00 À traiter — Directory ID)</label>
               <input
                 type="text"
                 id="input-dir-id"
@@ -195,7 +185,6 @@
           </div>
         </div>
 
-        <!-- Bouton Se connecter -->
         <button
           type="submit"
           id="btn-submit-login"
@@ -207,7 +196,6 @@
           </svg>
         </button>
 
-        <!-- Bouton Annuler (affiché uniquement lors de l'édition des paramètres) -->
         <button
           type="button"
           id="btn-cancel-settings"
@@ -219,55 +207,86 @@
     </section>
 
     <!-- =========================================================
-         ÉCRAN 2 : INTERFACE PRINCIPALE DE SCAN
+         ÉCRAN 2 : APPLICATION PRINCIPALE (SCANNER + HISTORIQUE)
          ========================================================= -->
     <section id="scanner-screen" class="hidden flex-1 flex flex-col">
 
       <!-- En-tête fixe -->
-      <header class="bg-white border-b border-slate-100 px-4 py-3.5 sticky top-0 z-20 flex items-center justify-between gap-2 shadow-sm">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-kdrive-light text-kdrive flex items-center justify-center shrink-0 font-bold text-base" id="header-avatar">
-            M
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <h2 class="text-sm font-bold text-slate-900 truncate" id="header-username">Utilisateur</h2>
-              <span id="proxy-status-badge" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0"></span>
+      <header class="bg-white border-b border-slate-100 sticky top-0 z-20 shadow-sm">
+        <div class="px-4 py-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-10 h-10 rounded-xl bg-kdrive-light text-kdrive flex items-center justify-center shrink-0 font-bold text-base" id="header-avatar">
+              M
             </div>
-            <p class="text-xs text-slate-500 truncate" id="header-target">kDrive #4754980 / Dossier #30</p>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-sm font-bold text-slate-900 truncate" id="header-username">Utilisateur</h2>
+                <span id="proxy-status-badge" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0"></span>
+              </div>
+              <p class="text-xs text-slate-500 truncate" id="header-target">kDrive #4754980 / Dossier #30</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              id="settings-btn"
+              class="p-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-kdrive-light hover:text-kdrive transition"
+              title="Paramètres et Proxy"
+              aria-label="Paramètres"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+
+            <button
+              type="button"
+              id="logout-btn"
+              class="p-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-red-50 hover:text-red-600 transition"
+              title="Déconnexion"
+              aria-label="Déconnexion"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            id="settings-btn"
-            class="p-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-kdrive-light hover:text-kdrive transition"
-            title="Paramètres et Proxy"
-            aria-label="Paramètres"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-            </svg>
-          </button>
-
-          <button
-            type="button"
-            id="logout-btn"
-            class="p-2 rounded-xl text-slate-600 bg-slate-100 hover:bg-red-50 hover:text-red-600 transition"
-            title="Déconnexion"
-            aria-label="Déconnexion"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-            </svg>
-          </button>
+        <!-- Barre d'onglets Scanner / Historique -->
+        <div class="px-4 pb-2.5">
+          <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+            <button
+              type="button"
+              id="tab-btn-scanner"
+              class="py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-white text-kdrive shadow-sm"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              </svg>
+              <span>Scanner</span>
+            </button>
+            <button
+              type="button"
+              id="tab-btn-history"
+              class="py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Historique</span>
+              <span id="history-tab-count" class="px-1.5 py-0.5 text-[10px] rounded-full bg-slate-200 text-slate-700 font-bold">0</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      <!-- Zone défilante principale -->
-      <main class="flex-1 p-4 space-y-5 overflow-y-auto pb-44">
+      <!-- =======================================================
+           ONGLET A : SCANNER
+           ======================================================= -->
+      <main id="panel-scanner" class="flex-1 p-4 space-y-4 overflow-y-auto pb-44">
 
         <!-- Inputs fichiers cachés -->
         <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" />
@@ -295,29 +314,135 @@
             <svg class="w-5 h-5 text-kdrive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
             </svg>
-            <span>Galerie</span>
+            <span>Importer depuis la galerie</span>
           </button>
         </div>
 
-        <!-- Nom du fichier PDF -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="input-filename" class="text-xs font-semibold text-slate-600 uppercase tracking-wider">
-              Nom du fichier PDF
-            </label>
-            <button
-              type="button"
-              id="btn-reset-filename"
-              class="text-xs text-kdrive hover:underline font-medium"
-            >
-              Réinitialiser
-            </button>
+        <!-- Carte Nommage structuré (§4, §5 & Option 2 Chrono) -->
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Nommage &amp; Repère papier</span>
+            <div class="flex items-center gap-1.5">
+              <span id="chrono-preview-pill" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">#001</span>
+              <button
+                type="button"
+                id="btn-reset-form"
+                class="text-xs text-kdrive hover:underline font-medium"
+              >
+                Vider champs
+              </button>
+            </div>
           </div>
-          <input
-            type="text"
-            id="input-filename"
-            class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive text-sm font-medium text-slate-800"
-          />
+
+          <!-- Ligne 1 : Date du document + Émetteur -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="input-doc-date" class="block text-[11px] font-semibold text-slate-500 mb-1">Date du document</label>
+              <input
+                type="date"
+                id="input-doc-date"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive text-xs font-medium text-slate-800"
+              />
+            </div>
+            <div>
+              <label for="input-emitter" class="block text-[11px] font-semibold text-slate-500 mb-1">Émetteur</label>
+              <input
+                type="text"
+                id="input-emitter"
+                placeholder="Ex : Engie, Mutualité"
+                class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive text-xs font-medium text-slate-800"
+              />
+            </div>
+          </div>
+
+          <!-- Ligne 2 : Sujet -->
+          <div>
+            <label for="input-subject" class="block text-[11px] font-semibold text-slate-500 mb-1">Sujet</label>
+            <input
+              type="text"
+              id="input-subject"
+              placeholder="Ex : électricité, remboursement, facture-sdb"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive text-xs font-medium text-slate-800"
+            />
+          </div>
+
+          <!-- Ligne 3 : Précision (bien ou personne) + raccourcis -->
+          <div>
+            <label for="input-context" class="block text-[11px] font-semibold text-slate-500 mb-1">Bien ou personne (facultatif)</label>
+            <input
+              type="text"
+              id="input-context"
+              placeholder="Ex : Arc, Appartement, Veerle"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive text-xs font-medium text-slate-800"
+            />
+            <div id="context-chips" class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" data-context="Maison" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-kdrive-light hover:text-kdrive text-[11px] font-medium text-slate-600 transition">Maison</button>
+              <button type="button" data-context="Arc" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-kdrive-light hover:text-kdrive text-[11px] font-medium text-slate-600 transition">Arc</button>
+              <button type="button" data-context="Appartement" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-kdrive-light hover:text-kdrive text-[11px] font-medium text-slate-600 transition">Appartement</button>
+              <button type="button" data-context="Michel" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-kdrive-light hover:text-kdrive text-[11px] font-medium text-slate-600 transition">Michel</button>
+              <button type="button" data-context="Veerle" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-kdrive-light hover:text-kdrive text-[11px] font-medium text-slate-600 transition">Veerle</button>
+              <button type="button" data-context="Enfants" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-kdrive-light hover:text-kdrive text-[11px] font-medium text-slate-600 transition">Enfants</button>
+            </div>
+          </div>
+
+          <!-- Options Chrono & Original papier (§5) -->
+          <div class="pt-2 border-t border-slate-100 space-y-2.5">
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="text-xs font-medium text-slate-700">Ajouter n° chrono papier (<span id="label-chrono-code" class="font-bold text-amber-700">N001</span>)</span>
+              <input type="checkbox" id="chk-use-chrono" checked class="w-4 h-4 accent-kdrive rounded" />
+            </label>
+
+            <label class="flex items-center justify-between gap-2 cursor-pointer">
+              <span class="text-xs font-medium text-slate-700">Original papier à garder (<code class="text-[11px] text-slate-500">_[XX-AAAA]</code>)</span>
+              <input type="checkbox" id="chk-paper-original" class="w-4 h-4 accent-kdrive rounded" />
+            </label>
+
+            <div id="paper-ref-fields" class="hidden grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+              <div class="col-span-2">
+                <label for="select-paper-cat" class="block text-[10px] font-semibold text-slate-500 mb-1">Classeur papier</label>
+                <select id="select-paper-cat" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-kdrive">
+                  <option value="01">01 Charges</option>
+                  <option value="02">02 Voitures</option>
+                  <option value="03">03 Impôts</option>
+                  <option value="04">04 Fiscalité</option>
+                  <option value="05">05 Travail</option>
+                  <option value="06">06 Logements</option>
+                  <option value="07">07 Santé</option>
+                  <option value="08">08 Banques</option>
+                  <option value="09">09 Divers</option>
+                </select>
+              </div>
+              <div>
+                <label for="input-paper-year" class="block text-[10px] font-semibold text-slate-500 mb-1">Année</label>
+                <input
+                  type="text"
+                  id="input-paper-year"
+                  maxlength="4"
+                  inputmode="numeric"
+                  class="w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-kdrive"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Aperçu / Édition manuelle du nom PDF final -->
+          <div class="pt-2 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-1">
+              <label for="input-filename" class="text-[11px] font-semibold text-slate-500">Nom final du fichier PDF</label>
+              <button
+                type="button"
+                id="btn-reset-filename"
+                class="text-[11px] text-kdrive hover:underline font-medium"
+              >
+                Recalculer
+              </button>
+            </div>
+            <input
+              type="text"
+              id="input-filename"
+              class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-sky-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive text-xs font-semibold text-slate-800"
+            />
+          </div>
         </div>
 
         <!-- En-tête de la liste des pages -->
@@ -335,20 +460,20 @@
         </div>
 
         <!-- État vide -->
-        <div id="empty-state" class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
-          <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
+        <div id="empty-state" class="bg-white rounded-2xl border border-dashed border-slate-300 p-7 text-center">
+          <div class="w-11 h-11 mx-auto mb-2.5 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
           </div>
           <p class="text-sm font-semibold text-slate-700">Aucune page scannée</p>
-          <p class="text-xs text-slate-400 mt-1">Utilisez l'appareil photo ou la galerie pour ajouter des pages à votre document PDF.</p>
+          <p class="text-xs text-slate-400 mt-1">Prenez une photo ou importez depuis la galerie.</p>
         </div>
 
         <!-- Liste des pages scannées -->
         <div id="pages-list" class="space-y-4"></div>
 
-        <!-- Zone d'alerte CORS / Statut d'envoi -->
+        <!-- Zone de statut d'envoi -->
         <div id="upload-status-box" class="hidden rounded-2xl p-4 border text-sm space-y-2">
           <div class="flex items-center justify-between">
             <span id="upload-status-title" class="font-semibold">Envoi en cours...</span>
@@ -365,16 +490,79 @@
             rel="noopener noreferrer"
             class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 underline hover:text-emerald-900 pt-1"
           >
-            <span>Ouvrir le dossier sur kDrive</span>
+            <span>Ouvrir 00 À traiter sur kDrive</span>
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m-6-6L10 14" />
             </svg>
           </a>
         </div>
       </main>
 
-      <!-- Barre d'actions fixe en bas d'écran -->
-      <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 space-y-2.5 z-20 shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
+      <!-- =======================================================
+           ONGLET B : HISTORIQUE & COMPTEUR CHRONO
+           ======================================================= -->
+      <section id="panel-history" class="hidden flex-1 p-4 space-y-4 overflow-y-auto pb-10">
+
+        <!-- Recherche + Actions CSV / Chrono -->
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-3">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              type="search"
+              id="input-history-search"
+              placeholder="Rechercher : #012, Engie, Arc, [03-2026]..."
+              class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-kdrive text-xs"
+            />
+          </div>
+
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 text-xs text-slate-600">
+              <span>Prochain n° chrono :</span>
+              <input
+                type="number"
+                id="input-chrono-next"
+                min="1"
+                max="9999"
+                class="w-16 px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-xs font-bold text-center text-slate-800"
+              />
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                id="btn-export-csv"
+                class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition flex items-center gap-1"
+              >
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span>CSV</span>
+              </button>
+              <button
+                type="button"
+                id="btn-clear-history"
+                class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-semibold transition"
+              >
+                Vider
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Liste vide historique -->
+        <div id="history-empty" class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
+          <p class="text-sm font-semibold text-slate-700">Aucun document dans l'historique</p>
+          <p class="text-xs text-slate-400 mt-1">Chaque PDF envoyé vers kDrive (ou partagé/téléchargé) apparaît ici avec sa miniature et son numéro chrono.</p>
+        </div>
+
+        <!-- Cartes d'historique -->
+        <div id="history-list" class="space-y-3"></div>
+      </section>
+
+      <!-- Barre d'actions fixe en bas d'écran (uniquement sur l'onglet Scanner) -->
+      <footer id="scanner-footer" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 space-y-2.5 z-20 shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
         <button
           type="button"
           id="btn-upload-kdrive"
@@ -415,7 +603,58 @@
       </footer>
     </section>
 
-    <!-- Conteneur de Toasts (notifications discrètes) -->
+    <!-- Modale de confirmation après envoi (gros numéro chrono à noter au crayon) -->
+    <div id="chrono-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-5">
+      <div class="bg-white rounded-3xl max-w-[380px] w-full p-6 text-center shadow-2xl space-y-4">
+        <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Document enregistré sur kDrive</h3>
+          <p id="modal-filename" class="text-xs text-slate-500 mt-1 break-all"></p>
+        </div>
+
+        <div id="modal-chrono-block" class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-700">À noter au crayon sur le papier</p>
+          <p id="modal-chrono-number" class="text-4xl font-extrabold text-amber-900 tracking-tight mt-1">#001</p>
+          <p id="modal-paper-ref" class="hidden text-xs font-bold text-slate-700 mt-1.5"></p>
+        </div>
+
+        <div class="space-y-2 pt-1">
+          <button
+            type="button"
+            id="btn-modal-next-doc"
+            class="w-full py-3 px-4 rounded-xl bg-kdrive hover:bg-kdrive-dark text-white font-semibold text-sm transition"
+          >
+            Scanner le document suivant
+          </button>
+          <button
+            type="button"
+            id="btn-modal-close"
+            class="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition"
+          >
+            Rester sur cet écran
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visionneuse de miniature dans l'historique -->
+    <div id="preview-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-[420px] w-full overflow-hidden shadow-2xl">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+          <p id="preview-modal-title" class="text-xs font-bold text-slate-800 truncate"></p>
+          <button type="button" id="btn-close-preview" class="p-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold">Fermer</button>
+        </div>
+        <div class="p-3 bg-slate-100 flex justify-center">
+          <img id="preview-modal-img" src="" alt="Aperçu du document" class="max-h-[65dvh] w-auto rounded-lg shadow bg-white" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Conteneur de Toasts -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[440px] z-50 space-y-2 pointer-events-none"></div>
   </div>
 
@@ -426,18 +665,23 @@
     (function () {
       'use strict';
 
-      // Clé de stockage localStorage
       const STORAGE_KEY = 'kdrive_scanner_session_v1';
+      const HISTORY_KEY = 'kdrive_scanner_history_v1';
+      const CHRONO_KEY = 'kdrive_scanner_chrono_v1';
+      const MAX_HISTORY_ITEMS = 300;
 
-      // État global de l'application
       const state = {
-        session: null, // { username, token, proxyUrl, driveId, directoryId }
-        pages: [],     // [{ id, originalDataUrl, previewDataUrl, rotation, bwFilter }]
+        session: null,
+        pages: [],
+        history: [],
+        chronoNext: 1,
+        activeTab: 'scanner',
         isProcessing: false,
         isEditingSettings: false,
+        filenameManuallyEdited: false,
+        currentDocChronoConsumed: false,
       };
 
-      // Références DOM
       const dom = {
         loginScreen: document.getElementById('login-screen'),
         scannerScreen: document.getElementById('scanner-screen'),
@@ -461,13 +705,34 @@
         settingsBtn: document.getElementById('settings-btn'),
         logoutBtn: document.getElementById('logout-btn'),
 
+        tabBtnScanner: document.getElementById('tab-btn-scanner'),
+        tabBtnHistory: document.getElementById('tab-btn-history'),
+        historyTabCount: document.getElementById('history-tab-count'),
+        panelScanner: document.getElementById('panel-scanner'),
+        panelHistory: document.getElementById('panel-history'),
+        scannerFooter: document.getElementById('scanner-footer'),
+
         cameraInput: document.getElementById('camera-input'),
         galleryInput: document.getElementById('gallery-input'),
         btnScanCamera: document.getElementById('btn-scan-camera'),
         btnImportGallery: document.getElementById('btn-import-gallery'),
 
+        chronoPreviewPill: document.getElementById('chrono-preview-pill'),
+        labelChronoCode: document.getElementById('label-chrono-code'),
+        btnResetForm: document.getElementById('btn-reset-form'),
+        inputDocDate: document.getElementById('input-doc-date'),
+        inputEmitter: document.getElementById('input-emitter'),
+        inputSubject: document.getElementById('input-subject'),
+        inputContext: document.getElementById('input-context'),
+        contextChips: document.getElementById('context-chips'),
+        chkUseChrono: document.getElementById('chk-use-chrono'),
+        chkPaperOriginal: document.getElementById('chk-paper-original'),
+        paperRefFields: document.getElementById('paper-ref-fields'),
+        selectPaperCat: document.getElementById('select-paper-cat'),
+        inputPaperYear: document.getElementById('input-paper-year'),
         inputFilename: document.getElementById('input-filename'),
         btnResetFilename: document.getElementById('btn-reset-filename'),
+
         pagesCount: document.getElementById('pages-count'),
         btnClearAll: document.getElementById('btn-clear-all'),
         emptyState: document.getElementById('empty-state'),
@@ -484,16 +749,62 @@
         btnUploadKdrive: document.getElementById('btn-upload-kdrive'),
         btnSharePdf: document.getElementById('btn-share-pdf'),
         btnDownloadPdf: document.getElementById('btn-download-pdf'),
+
+        inputHistorySearch: document.getElementById('input-history-search'),
+        inputChronoNext: document.getElementById('input-chrono-next'),
+        btnExportCsv: document.getElementById('btn-export-csv'),
+        btnClearHistory: document.getElementById('btn-clear-history'),
+        historyEmpty: document.getElementById('history-empty'),
+        historyList: document.getElementById('history-list'),
+
+        chronoModal: document.getElementById('chrono-modal'),
+        modalFilename: document.getElementById('modal-filename'),
+        modalChronoBlock: document.getElementById('modal-chrono-block'),
+        modalChronoNumber: document.getElementById('modal-chrono-number'),
+        modalPaperRef: document.getElementById('modal-paper-ref'),
+        btnModalNextDoc: document.getElementById('btn-modal-next-doc'),
+        btnModalClose: document.getElementById('btn-modal-close'),
+
+        previewModal: document.getElementById('preview-modal'),
+        previewModalTitle: document.getElementById('preview-modal-title'),
+        previewModalImg: document.getElementById('preview-modal-img'),
+        btnClosePreview: document.getElementById('btn-close-preview'),
+
         toastContainer: document.getElementById('toast-container'),
       };
 
       /* =========================================================
-         UTILITAIRES (TOASTS, NOM DE FICHIER, SESSION)
+         UTILITAIRES GÉNÉRAUX
          ========================================================= */
 
-      /**
-       * Affiche une notification discrète (toast)
-       */
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getTodayIso() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+      }
+
+      function formatChronoNum(num) {
+        return String(Math.max(1, parseInt(num, 10) || 1)).padStart(3, '0');
+      }
+
+      function sanitizeSegment(text) {
+        return String(text || '')
+          .trim()
+          .replace(/[\\/:*?"<>|#]+/g, '')
+          .replace(/\s+/g, '-')
+          .replace(/-+/g, '-')
+          .replace(/^[-_]+|[-_]+$/g, '');
+      }
+
       function showToast(message, type = 'info') {
         const colors = {
           info: 'bg-sky-600',
@@ -512,24 +823,10 @@
         }, 3500);
       }
 
-      /**
-       * Génère le nom de fichier par défaut : YYYY-MM-DD_HHhMM_Scan_[Utilisateur].pdf
-       */
-      function generateDefaultFilename(username = state.session && state.session.username) {
-        const now = new Date();
-        const pad = (n) => String(n).padStart(2, '0');
-        const datePart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-        const timePart = `${pad(now.getHours())}h${pad(now.getMinutes())}`;
-        const cleanUser = (username || 'Utilisateur')
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .replace(/[^a-zA-Z0-9_-]/g, '_');
-        return `${datePart}_${timePart}_Scan_${cleanUser}.pdf`;
-      }
+      /* =========================================================
+         STOCKAGE : SESSION, CHRONO, HISTORIQUE
+         ========================================================= */
 
-      /**
-       * Charge la session depuis localStorage
-       */
       function loadSession() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -546,9 +843,6 @@
         return false;
       }
 
-      /**
-       * Sauvegarde la session dans localStorage
-       */
       function saveSession(session) {
         state.session = session;
         try {
@@ -558,9 +852,185 @@
         }
       }
 
-      /**
-       * Affiche l'écran approprié selon l'état de connexion
-       */
+      function loadChrono() {
+        try {
+          const raw = localStorage.getItem(CHRONO_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.next === 'number' && parsed.next >= 1) {
+              state.chronoNext = parsed.next;
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Erreur lecture chrono:', err);
+        }
+        state.chronoNext = 1;
+      }
+
+      function saveChrono() {
+        try {
+          localStorage.setItem(CHRONO_KEY, JSON.stringify({ next: state.chronoNext }));
+        } catch (err) {
+          console.error('Erreur sauvegarde chrono:', err);
+        }
+        updateChronoDisplays();
+      }
+
+      function updateChronoDisplays() {
+        const formatted = formatChronoNum(state.chronoNext);
+        dom.chronoPreviewPill.textContent = `#${formatted}`;
+        dom.labelChronoCode.textContent = `N${formatted}`;
+        dom.inputChronoNext.value = state.chronoNext;
+        dom.chronoPreviewPill.classList.toggle('opacity-40', !dom.chkUseChrono.checked);
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              state.history = parsed;
+              return;
+            }
+          }
+        } catch (err) {
+          console.error('Erreur lecture historique:', err);
+        }
+        state.history = [];
+      }
+
+      function saveHistory() {
+        if (state.history.length > MAX_HISTORY_ITEMS) {
+          state.history = state.history.slice(0, MAX_HISTORY_ITEMS);
+        }
+        try {
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+        } catch (err) {
+          // Si le stockage local est plein, on retire les plus anciennes miniatures
+          for (let i = state.history.length - 1; i >= 0; i--) {
+            if (state.history[i].thumbnail) {
+              state.history[i].thumbnail = '';
+              try {
+                localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+                break;
+              } catch (_) {}
+            }
+          }
+        }
+        dom.historyTabCount.textContent = state.history.length;
+      }
+
+      /* =========================================================
+         NOMMAGE STRUCTURÉ (§4, §5 ET CHRONO)
+         ========================================================= */
+
+      function getCurrentPaperRef() {
+        if (!dom.chkPaperOriginal.checked) return '';
+        const cat = dom.selectPaperCat.value || '09';
+        const fallbackYear = (dom.inputDocDate.value || getTodayIso()).slice(0, 4);
+        const year = (dom.inputPaperYear.value || fallbackYear).replace(/\D/g, '').slice(0, 4) || fallbackYear;
+        return `${cat}-${year}`;
+      }
+
+      function buildStructuredFilename() {
+        const docDate = dom.inputDocDate.value || getTodayIso();
+        const emitter = sanitizeSegment(dom.inputEmitter.value);
+        const subject = sanitizeSegment(dom.inputSubject.value);
+        const context = sanitizeSegment(dom.inputContext.value);
+
+        const parts = [docDate];
+        if (emitter) parts.push(emitter);
+        if (subject) parts.push(subject);
+
+        if (!emitter && !subject) {
+          const cleanUser = sanitizeSegment((state.session && state.session.username) || 'Utilisateur') || 'Utilisateur';
+          parts.push(`Scan_${cleanUser}`);
+        }
+
+        if (context) parts.push(context);
+
+        let base = parts.join('_');
+
+        const paperRef = getCurrentPaperRef();
+        if (paperRef) {
+          base += `_[${paperRef}]`;
+        }
+
+        if (dom.chkUseChrono.checked) {
+          base += `_N${formatChronoNum(state.chronoNext)}`;
+        }
+
+        return `${base}.pdf`;
+      }
+
+      function syncFilenamePreview(force = false) {
+        if (force) {
+          state.filenameManuallyEdited = false;
+        }
+        if (!state.filenameManuallyEdited) {
+          dom.inputFilename.value = buildStructuredFilename();
+        }
+      }
+
+      function resetDocumentForm(clearPages = false) {
+        const today = getTodayIso();
+        dom.inputDocDate.value = today;
+        dom.inputEmitter.value = '';
+        dom.inputSubject.value = '';
+        dom.inputContext.value = '';
+        dom.chkPaperOriginal.checked = false;
+        dom.paperRefFields.classList.add('hidden');
+        dom.inputPaperYear.value = today.slice(0, 4);
+        state.filenameManuallyEdited = false;
+        state.currentDocChronoConsumed = false;
+
+        if (clearPages) {
+          state.pages = [];
+          renderPages();
+          hideUploadStatus();
+        }
+
+        updateContextChipStyles();
+        syncFilenamePreview(true);
+      }
+
+      function updateContextChipStyles() {
+        const current = dom.inputContext.value.trim().toLowerCase();
+        dom.contextChips.querySelectorAll('button[data-context]').forEach((btn) => {
+          const isMatch = btn.dataset.context.toLowerCase() === current && current !== '';
+          btn.className = isMatch
+            ? 'px-2.5 py-1 rounded-lg bg-kdrive text-white text-[11px] font-semibold transition'
+            : 'px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-kdrive-light hover:text-kdrive text-[11px] font-medium text-slate-600 transition';
+        });
+      }
+
+      /* =========================================================
+         NAVIGATION ÉCRANS & ONGLETS
+         ========================================================= */
+
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        const isScanner = tab === 'scanner';
+
+        dom.panelScanner.classList.toggle('hidden', !isScanner);
+        dom.scannerFooter.classList.toggle('hidden', !isScanner);
+        dom.panelHistory.classList.toggle('hidden', isScanner);
+
+        dom.tabBtnScanner.className = isScanner
+          ? 'py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-white text-kdrive shadow-sm'
+          : 'py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+
+        dom.tabBtnHistory.className = !isScanner
+          ? 'py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-white text-kdrive shadow-sm'
+          : 'py-2 px-3 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900';
+
+        if (!isScanner) {
+          renderHistory();
+        }
+      }
+
       function updateScreenView() {
         if (state.session && !state.isEditingSettings) {
           dom.loginScreen.classList.add('hidden');
@@ -570,16 +1040,14 @@
           dom.headerAvatar.textContent = state.session.username.charAt(0).toUpperCase();
           dom.headerTarget.textContent = `kDrive #${state.session.driveId} / Dossier #${state.session.directoryId}`;
 
-          // Badge d'état du proxy Cloudflare
           const hasProxy = Boolean(state.session.proxyUrl && state.session.proxyUrl.trim());
           dom.proxyStatusBadge.textContent = hasProxy ? 'Proxy actif' : 'API directe';
           dom.proxyStatusBadge.className = hasProxy
             ? 'px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0 bg-emerald-100 text-emerald-700'
             : 'px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0 bg-amber-100 text-amber-700';
 
-          if (!dom.inputFilename.value.trim()) {
-            dom.inputFilename.value = generateDefaultFilename();
-          }
+          syncFilenamePreview();
+          setActiveTab(state.activeTab);
         } else {
           dom.scannerScreen.classList.add('hidden');
           dom.loginScreen.classList.remove('hidden');
@@ -600,33 +1068,20 @@
       }
 
       /* =========================================================
-         TRAITEMENT D'IMAGE VIA HTML5 CANVAS (ROTATION & SCAN N&B)
+         TRAITEMENT D'IMAGE CANVAS (ROTATION, SCAN N&B, MINIATURE)
          ========================================================= */
 
-      /**
-       * Charge une DataURL dans un objet HTMLImageElement
-       */
       function loadImage(src) {
         return new Promise((resolve, reject) => {
           const img = new Image();
           img.onload = () => resolve(img);
-          img.onerror = (e) => reject(new Error('Impossible de charger l\'image.'));
+          img.onerror = () => reject(new Error('Impossible de charger l\'image.'));
           img.src = src;
         });
       }
 
-      /**
-       * Applique la rotation (0, 90, 180, 270) et le filtre "Scan N&B / Contraste"
-       * @param {string} dataUrl - Image source
-       * @param {number} rotation - Angle en degrés
-       * @param {boolean} bwFilter - Active le filtre document N&B haute lisibilité
-       * @param {number} maxDim - Dimension maximale pour optimiser la mémoire/PDF
-       * @returns {Promise<string>} DataURL JPEG traitée
-       */
       async function processImageCanvas(dataUrl, rotation = 0, bwFilter = false, maxDim = 1800) {
         const img = await loadImage(dataUrl);
-
-        // Redimensionnement proportionnel pour éviter les images trop lourdes
         let width = img.naturalWidth;
         let height = img.naturalHeight;
         if (width > maxDim || height > maxDim) {
@@ -637,9 +1092,8 @@
 
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
-
-        // Inversion largeur/hauteur si rotation de 90° ou 270°
         const rad = (rotation * Math.PI) / 180;
+
         if (rotation === 90 || rotation === 270) {
           canvas.width = height;
           canvas.height = width;
@@ -648,7 +1102,6 @@
           canvas.height = height;
         }
 
-        // Fond blanc pour éviter les artefacts de transparence en JPEG
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
@@ -658,19 +1111,15 @@
         ctx.drawImage(img, -width / 2, -height / 2, width, height);
         ctx.restore();
 
-        // Application du filtre "Scan N&B / Contraste"
         if (bwFilter) {
           const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
           const data = imageData.data;
-          const contrast = 1.65; // Renforcement du contraste
-          const brightness = 15; // Légère luminosité pour blanchir le papier
+          const contrast = 1.65;
+          const brightness = 15;
 
           for (let i = 0; i < data.length; i += 4) {
-            // Luminance perceptuelle (niveaux de gris)
             let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-            // Contraste + luminosité
             gray = (gray - 128) * contrast + 128 + brightness;
-            // Nettoyage des blancs (papier) et noirs (encre)
             if (gray > 215) gray = 255;
             else if (gray < 45) gray = 0;
             else gray = Math.max(0, Math.min(255, gray));
@@ -685,9 +1134,26 @@
         return canvas.toDataURL('image/jpeg', 0.86);
       }
 
-      /**
-       * Lit un fichier File en DataURL
-       */
+      async function createThumbnail(dataUrl, maxWidth = 220) {
+        try {
+          const img = await loadImage(dataUrl);
+          const ratio = Math.min(1, maxWidth / img.naturalWidth);
+          const w = Math.max(1, Math.round(img.naturalWidth * ratio));
+          const h = Math.max(1, Math.round(img.naturalHeight * ratio));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          return canvas.toDataURL('image/jpeg', 0.58);
+        } catch (err) {
+          console.error('Erreur miniature:', err);
+          return '';
+        }
+      }
+
       function readFileAsDataUrl(file) {
         return new Promise((resolve, reject) => {
           const reader = new FileReader();
@@ -697,9 +1163,6 @@
         });
       }
 
-      /**
-       * Ajoute un ou plusieurs fichiers images à la liste des pages
-       */
       async function handleFilesSelected(fileList) {
         if (!fileList || fileList.length === 0) return;
 
@@ -708,7 +1171,6 @@
           if (!file.type.startsWith('image/')) continue;
           try {
             const rawDataUrl = await readFileAsDataUrl(file);
-            // Optimisation initiale (max 1800px)
             const optimizedUrl = await processImageCanvas(rawDataUrl, 0, false, 1800);
             state.pages.push({
               id: Date.now() + Math.random().toString(36).slice(2, 7),
@@ -723,13 +1185,14 @@
           }
         }
 
+        state.currentDocChronoConsumed = false;
         renderPages();
         hideUploadStatus();
         showToast('Page(s) ajoutée(s) avec succès !', 'success');
       }
 
       /* =========================================================
-         RENDU DE LA LISTE DES PAGES & ACTIONS PAR PAGE
+         RENDU DES PAGES SCANNÉES
          ========================================================= */
 
       function renderPages() {
@@ -755,7 +1218,6 @@
           card.className = 'bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden';
 
           card.innerHTML = `
-            <!-- En-tête de la carte page -->
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full bg-kdrive text-white text-xs font-bold">Page ${index + 1}</span>
@@ -774,12 +1236,10 @@
               </div>
             </div>
 
-            <!-- Aperçu de la page -->
             <div class="p-3 bg-slate-100/70 flex justify-center">
               <img src="${page.previewDataUrl}" alt="Page ${index + 1}" class="max-h-72 w-auto rounded-lg shadow-sm object-contain bg-white" />
             </div>
 
-            <!-- Barre d'outils d'édition -->
             <div class="p-3 grid grid-cols-2 gap-2 border-t border-slate-100">
               <button type="button" data-action="rotate" data-index="${index}" class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                 <svg class="w-4 h-4 text-kdrive" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
@@ -796,9 +1256,619 @@
         });
       }
 
-      /**
-       * Gère les clics sur les boutons d'action d'une page
-       */
+      /* =========================================================
+         RENDU & EXPORT DE L'HISTORIQUE
+         ========================================================= */
+
+      function formatDisplayDateTime(iso) {
+        try {
+          const d = new Date(iso);
+          return d.toLocaleString('fr-BE', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+        } catch (_) {
+          return iso || '';
+        }
+      }
+
+      function renderHistory() {
+        const query = (dom.inputHistorySearch.value || '').trim().toLowerCase();
+        const filtered = state.history.filter((item) => {
+          if (!query) return true;
+          const chronoTag = item.chrono ? `#${formatChronoNum(item.chrono)} n${formatChronoNum(item.chrono)}` : '';
+          const haystack = [
+            chronoTag,
+            item.fileName,
+            item.docDate,
+            item.emitter,
+            item.subject,
+            item.context,
+            item.paperRef ? `[${item.paperRef}]` : '',
+            item.method,
+          ].join(' ').toLowerCase();
+          return haystack.includes(query);
+        });
+
+        dom.historyTabCount.textContent = state.history.length;
+
+        if (filtered.length === 0) {
+          dom.historyEmpty.classList.remove('hidden');
+          dom.historyList.innerHTML = '';
+          return;
+        }
+
+        dom.historyEmpty.classList.add('hidden');
+        dom.historyList.innerHTML = '';
+
+        filtered.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'bg-white rounded-2xl p-3 shadow-sm border border-slate-100 flex gap-3 items-start';
+
+          const chronoBadge = item.chrono
+            ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[11px] font-extrabold">#${formatChronoNum(item.chrono)}</span>`
+            : '';
+
+          const paperBadge = item.paperRef
+            ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold">Papier [${escapeHtml(item.paperRef)}]</span>`
+            : '';
+
+          const methodBadgeColor = item.method === 'kDrive'
+            ? 'bg-emerald-50 text-emerald-700'
+            : 'bg-slate-100 text-slate-600';
+
+          const thumbHtml = item.thumbnail
+            ? `<button type="button" data-hist-action="preview" data-id="${escapeHtml(item.id)}" class="shrink-0 w-16 h-20 rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+                 <img src="${item.thumbnail}" alt="Miniature" class="w-full h-full object-cover" />
+               </button>`
+            : `<div class="shrink-0 w-16 h-20 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 flex items-center justify-center text-[10px] font-semibold">PDF</div>`;
+
+          const kdriveBtn = item.kdriveUrl
+            ? `<a href="${escapeHtml(item.kdriveUrl)}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-semibold text-kdrive hover:underline">Ouvrir kDrive ↗</a>`
+            : '';
+
+          card.innerHTML = `
+            ${thumbHtml}
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex items-center flex-wrap gap-1.5">
+                ${chronoBadge}
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${methodBadgeColor}">${escapeHtml(item.method || 'kDrive')}</span>
+                ${paperBadge}
+              </div>
+              <p class="text-xs font-bold text-slate-800 break-all leading-snug">${escapeHtml(item.fileName)}</p>
+              <p class="text-[11px] text-slate-400">
+                ${escapeHtml(formatDisplayDateTime(item.uploadedAt))} • ${item.pageCount || 1} page(s) • ${item.sizeKo || 0} Ko
+              </p>
+              <div class="flex items-center justify-between pt-1">
+                <div>${kdriveBtn}</div>
+                <button type="button" data-hist-action="delete" data-id="${escapeHtml(item.id)}" class="text-[11px] text-red-500 hover:text-red-700 font-medium">Supprimer</button>
+              </div>
+            </div>
+          `;
+
+          dom.historyList.appendChild(card);
+        });
+      }
+
+      async function recordHistoryEntry({ fileName, sizeBytes, method, kdriveUrl }) {
+        const usedChrono = dom.chkUseChrono.checked ? state.chronoNext : null;
+        const paperRef = getCurrentPaperRef();
+        const firstPage = state.pages[0];
+        const thumbnail = firstPage ? await createThumbnail(firstPage.previewDataUrl) : '';
+
+        const entry = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          chrono: usedChrono,
+          fileName,
+          docDate: dom.inputDocDate.value || getTodayIso(),
+          emitter: dom.inputEmitter.value.trim(),
+          subject: dom.inputSubject.value.trim(),
+          context: dom.inputContext.value.trim(),
+          paperRef,
+          pageCount: state.pages.length,
+          sizeKo: Math.max(1, Math.round((sizeBytes || 0) / 1024)),
+          uploadedAt: new Date().toISOString(),
+          method,
+          kdriveUrl: kdriveUrl || '',
+          thumbnail,
+        };
+
+        state.history.unshift(entry);
+        saveHistory();
+
+        if (dom.chkUseChrono.checked && !state.currentDocChronoConsumed) {
+          state.chronoNext += 1;
+          state.currentDocChronoConsumed = true;
+          saveChrono();
+        }
+
+        return entry;
+      }
+
+      function exportHistoryToCsv() {
+        if (state.history.length === 0) {
+          showToast('Aucun document à exporter.', 'warning');
+          return;
+        }
+        const headers = [
+          'Chrono',
+          'Date envoi',
+          'Nom du fichier',
+          'Date document',
+          'Émetteur',
+          'Sujet',
+          'Bien/Personne',
+          'Repère papier',
+          'Pages',
+          'Taille (Ko)',
+          'Méthode',
+          'Lien kDrive',
+        ];
+        const csvCell = (val) => `"${String(val == null ? '' : val).replace(/"/g, '""')}"`;
+
+        const rows = state.history.map((item) => [
+          item.chrono ? `#${formatChronoNum(item.chrono)}` : '',
+          formatDisplayDateTime(item.uploadedAt),
+          item.fileName,
+          item.docDate || '',
+          item.emitter || '',
+          item.subject || '',
+          item.context || '',
+          item.paperRef ? `[${item.paperRef}]` : '',
+          item.pageCount || 1,
+          item.sizeKo || 0,
+          item.method || '',
+          item.kdriveUrl || '',
+        ].map(csvCell).join(';'));
+
+        const csvContent = '\uFEFF' + [headers.map(csvCell).join(';'), ...rows].join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        triggerBlobDownload(blob, `kDrive_Scanner_Historique_${getTodayIso()}.csv`);
+        showToast('Historique exporté en CSV !', 'success');
+      }
+
+      /* =========================================================
+         GÉNÉRATION PDF A4 AVEC jsPDF
+         ========================================================= */
+
+      async function generatePdfBlob() {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          throw new Error('La bibliothèque jsPDF n\'est pas chargée.');
+        }
+
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4',
+          compress: true,
+        });
+
+        const pageWidth = 210;
+        const pageHeight = 297;
+        const margin = 8;
+        const maxW = pageWidth - margin * 2;
+        const maxH = pageHeight - margin * 2;
+
+        for (let i = 0; i < state.pages.length; i++) {
+          if (i > 0) pdf.addPage();
+          const imgData = state.pages[i].previewDataUrl;
+          const img = await loadImage(imgData);
+
+          const imgRatio = img.naturalWidth / img.naturalHeight;
+          const boxRatio = maxW / maxH;
+
+          let drawW, drawH;
+          if (imgRatio > boxRatio) {
+            drawW = maxW;
+            drawH = maxW / imgRatio;
+          } else {
+            drawH = maxH;
+            drawW = maxH * imgRatio;
+          }
+
+          const offsetX = (pageWidth - drawW) / 2;
+          const offsetY = (pageHeight - drawH) / 2;
+
+          pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+        }
+
+        let fileName = dom.inputFilename.value.trim() || buildStructuredFilename();
+        if (!fileName.toLowerCase().endsWith('.pdf')) {
+          fileName += '.pdf';
+        }
+
+        const blob = pdf.output('blob');
+        return { blob, fileName };
+      }
+
+      /* =========================================================
+         STATUT D'ENVOI & MODALE CHRONO
+         ========================================================= */
+
+      function getKdriveFolderUrl() {
+        const driveId = (state.session && state.session.driveId) || '4754980';
+        const dirId = (state.session && state.session.directoryId) || '30';
+        return `https://ksuite.infomaniak.com/2471072/kdrive/app/drive/${encodeURIComponent(driveId)}/files/${encodeURIComponent(dirId)}`;
+      }
+
+      function showUploadStatus(type, title, message, percent = null, showKdriveLink = false) {
+        const box = dom.uploadStatusBox;
+        box.classList.remove(
+          'hidden',
+          'bg-sky-50', 'border-sky-200', 'text-sky-900',
+          'bg-emerald-50', 'border-emerald-200', 'text-emerald-900',
+          'bg-amber-50', 'border-amber-200', 'text-amber-900',
+          'bg-red-50', 'border-red-200', 'text-red-900'
+        );
+
+        if (type === 'loading') {
+          box.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900');
+          dom.uploadProgressTrack.classList.remove('hidden');
+        } else if (type === 'success') {
+          box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
+          dom.uploadProgressTrack.classList.add('hidden');
+        } else if (type === 'warning') {
+          box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
+          dom.uploadProgressTrack.classList.add('hidden');
+        } else {
+          box.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
+          dom.uploadProgressTrack.classList.add('hidden');
+        }
+
+        dom.uploadStatusTitle.textContent = title;
+        dom.uploadStatusMessage.textContent = message;
+        dom.uploadStatusPercent.textContent = percent !== null ? `${percent}%` : '';
+        if (percent !== null) {
+          dom.uploadProgressBar.style.width = `${percent}%`;
+        }
+
+        if (showKdriveLink) {
+          dom.uploadKdriveLink.href = getKdriveFolderUrl();
+          dom.uploadKdriveLink.classList.remove('hidden');
+        } else {
+          dom.uploadKdriveLink.classList.add('hidden');
+        }
+
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      function hideUploadStatus() {
+        dom.uploadStatusBox.classList.add('hidden');
+        dom.uploadKdriveLink.classList.add('hidden');
+      }
+
+      function openChronoModal(entry) {
+        dom.modalFilename.textContent = entry.fileName;
+        if (entry.chrono) {
+          dom.modalChronoBlock.classList.remove('hidden');
+          dom.modalChronoNumber.textContent = `#${formatChronoNum(entry.chrono)}`;
+        } else if (entry.paperRef) {
+          dom.modalChronoBlock.classList.remove('hidden');
+          dom.modalChronoNumber.textContent = `[${entry.paperRef}]`;
+        } else {
+          dom.modalChronoBlock.classList.add('hidden');
+        }
+
+        if (entry.chrono && entry.paperRef) {
+          dom.modalPaperRef.textContent = `Classeur original : [${entry.paperRef}]`;
+          dom.modalPaperRef.classList.remove('hidden');
+        } else {
+          dom.modalPaperRef.classList.add('hidden');
+        }
+
+        dom.chronoModal.classList.remove('hidden');
+      }
+
+      function setProcessing(flag) {
+        state.isProcessing = flag;
+        dom.btnUploadKdrive.disabled = flag || state.pages.length === 0;
+        dom.btnSharePdf.disabled = flag || state.pages.length === 0;
+        dom.btnDownloadPdf.disabled = flag || state.pages.length === 0;
+      }
+
+      /* =========================================================
+         ENVOI kDRIVE, PARTAGE & TÉLÉCHARGEMENT
+         ========================================================= */
+
+      async function handleUploadToKdrive() {
+        if (state.pages.length === 0) return;
+
+        const { token, proxyUrl, driveId, directoryId } = state.session || {};
+        if (!token || !token.trim()) {
+          showUploadStatus(
+            'warning',
+            'Jeton API manquant',
+            'Ouvrez les paramètres (icône engrenage) pour ajouter votre jeton Infomaniak, ou utilisez "Partager le PDF" / "Télécharger".'
+          );
+          showToast('Jeton API requis pour l\'envoi direct.', 'warning');
+          return;
+        }
+
+        setProcessing(true);
+        try {
+          showUploadStatus('loading', 'Génération du PDF...', 'Compilation de vos pages au format A4.', 30);
+          const { blob: pdfBlob, fileName } = await generatePdfBlob();
+
+          showUploadStatus('loading', 'Envoi vers kDrive...', `Téléversement de "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko)...`, 65);
+
+          const baseUrl = (proxyUrl && proxyUrl.trim())
+            ? proxyUrl.trim().replace(/\/+$/, '')
+            : 'https://api.infomaniak.com';
+
+          const url = `${baseUrl}/3/drive/${encodeURIComponent(driveId)}/upload?directory_id=${encodeURIComponent(directoryId)}&file_name=${encodeURIComponent(fileName)}&total_size=${pdfBlob.size}&conflict=rename`;
+
+          const response = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token.trim()}`,
+              'Content-Type': 'application/pdf',
+            },
+            body: pdfBlob,
+          });
+
+          if (!response.ok) {
+            let errDetail = `Code HTTP ${response.status}`;
+            try {
+              const errJson = await response.json();
+              if (errJson && errJson.error && errJson.error.description) {
+                errDetail += ` : ${errJson.error.description}`;
+              }
+            } catch (_) {}
+            throw new Error(`API_ERROR:${errDetail}`);
+          }
+
+          const entry = await recordHistoryEntry({
+            fileName,
+            sizeBytes: pdfBlob.size,
+            method: 'kDrive',
+            kdriveUrl: getKdriveFolderUrl(),
+          });
+
+          showUploadStatus(
+            'success',
+            'Document envoyé sur kDrive !',
+            `Le fichier "${fileName}" a été enregistré dans kDrive #${driveId} (Dossier #${directoryId}).`,
+            100,
+            true
+          );
+          showToast('Fichier enregistré sur kDrive !', 'success');
+          openChronoModal(entry);
+        } catch (err) {
+          console.error('Erreur upload kDrive:', err);
+          if (err.message && err.message.startsWith('API_ERROR:')) {
+            showUploadStatus(
+              'error',
+              'Erreur de l\'API Infomaniak',
+              `${err.message.replace('API_ERROR:', '')}. Vérifiez votre Jeton API, le Drive ID (${driveId}) et le Dossier ID (${directoryId}).`
+            );
+          } else {
+            showUploadStatus(
+              'warning',
+              'Erreur réseau ou blocage CORS',
+              'Impossible de joindre le serveur. Vérifiez l\'URL de votre Worker Cloudflare dans les paramètres (icône engrenage), ou utilisez "Partager le PDF".'
+            );
+          }
+          showToast('Échec de l\'envoi direct.', 'error');
+        } finally {
+          setProcessing(false);
+        }
+      }
+
+      async function handleSharePdf() {
+        if (state.pages.length === 0) return;
+
+        setProcessing(true);
+        try {
+          showToast('Création du PDF pour le partage...', 'info');
+          const { blob: pdfBlob, fileName } = await generatePdfBlob();
+          const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
+
+          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+            try {
+              await navigator.share({
+                files: [pdfFile],
+                title: fileName,
+                text: `Document scanné avec kDrive Scanner (${fileName})`,
+              });
+              await recordHistoryEntry({
+                fileName,
+                sizeBytes: pdfBlob.size,
+                method: 'Partagé',
+                kdriveUrl: getKdriveFolderUrl(),
+              });
+              showToast('Partage effectué !', 'success');
+              return;
+            } catch (shareErr) {
+              if (shareErr.name === 'AbortError') {
+                showToast('Partage annulé.', 'info');
+                return;
+              }
+            }
+          }
+
+          showToast('Partage natif non supporté ici, téléchargement lancé...', 'warning');
+          triggerBlobDownload(pdfBlob, fileName);
+          await recordHistoryEntry({
+            fileName,
+            sizeBytes: pdfBlob.size,
+            method: 'Téléchargé',
+            kdriveUrl: '',
+          });
+        } catch (err) {
+          console.error('Erreur partage PDF:', err);
+          showToast('Impossible de générer le PDF.', 'error');
+        } finally {
+          setProcessing(false);
+        }
+      }
+
+      async function handleDownloadPdf() {
+        if (state.pages.length === 0) return;
+
+        setProcessing(true);
+        try {
+          showToast('Génération du PDF...', 'info');
+          const { blob: pdfBlob, fileName } = await generatePdfBlob();
+          triggerBlobDownload(pdfBlob, fileName);
+          await recordHistoryEntry({
+            fileName,
+            sizeBytes: pdfBlob.size,
+            method: 'Téléchargé',
+            kdriveUrl: '',
+          });
+          showToast(`PDF téléchargé : ${fileName}`, 'success');
+        } catch (err) {
+          console.error('Erreur téléchargement PDF:', err);
+          showToast('Impossible de générer le PDF.', 'error');
+        } finally {
+          setProcessing(false);
+        }
+      }
+
+      function triggerBlobDownload(blob, fileName) {
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+      }
+
+      /* =========================================================
+         ÉCOUTEURS D'ÉVÉNEMENTS
+         ========================================================= */
+
+      // Bouton œil (afficher/masquer le jeton)
+      dom.toggleTokenBtn.addEventListener('click', () => {
+        dom.inputToken.type = dom.inputToken.type === 'password' ? 'text' : 'password';
+      });
+
+      // Déplier / replier Paramètres avancés
+      dom.toggleAdvancedBtn.addEventListener('click', () => {
+        dom.advancedFields.classList.toggle('hidden');
+        dom.advancedChevron.classList.toggle('rotate-180');
+      });
+
+      // Connexion / enregistrement paramètres
+      dom.loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = dom.inputUsername.value.trim();
+        if (!username) {
+          showToast('Veuillez saisir votre nom ou identifiant.', 'warning');
+          return;
+        }
+
+        const session = {
+          username,
+          token: dom.inputToken.value.trim(),
+          proxyUrl: dom.inputProxyUrl.value.trim(),
+          driveId: dom.inputDriveId.value.trim() || '4754980',
+          directoryId: dom.inputDirId.value.trim() || '30',
+        };
+
+        const wasEditing = state.isEditingSettings;
+        state.isEditingSettings = false;
+        saveSession(session);
+        updateScreenView();
+        syncFilenamePreview();
+        showToast(wasEditing ? 'Paramètres mis à jour !' : `Bienvenue, ${username} !`, 'success');
+      });
+
+      dom.settingsBtn.addEventListener('click', () => {
+        state.isEditingSettings = true;
+        updateScreenView();
+      });
+
+      dom.btnCancelSettings.addEventListener('click', () => {
+        state.isEditingSettings = false;
+        updateScreenView();
+      });
+
+      dom.logoutBtn.addEventListener('click', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state.session = null;
+        state.isEditingSettings = false;
+        hideUploadStatus();
+        updateScreenView();
+        showToast('Vous avez été déconnecté.', 'info');
+      });
+
+      // Onglets
+      dom.tabBtnScanner.addEventListener('click', () => setActiveTab('scanner'));
+      dom.tabBtnHistory.addEventListener('click', () => setActiveTab('history'));
+
+      // Caméra et galerie
+      dom.btnScanCamera.addEventListener('click', () => dom.cameraInput.click());
+      dom.btnImportGallery.addEventListener('click', () => dom.galleryInput.click());
+
+      dom.cameraInput.addEventListener('change', (e) => {
+        handleFilesSelected(e.target.files);
+        e.target.value = '';
+      });
+
+      dom.galleryInput.addEventListener('change', (e) => {
+        handleFilesSelected(e.target.files);
+        e.target.value = '';
+      });
+
+      // Formulaire de nommage structuré
+      dom.inputDocDate.addEventListener('change', () => {
+        if (dom.inputDocDate.value && dom.inputDocDate.value.length >= 4) {
+          dom.inputPaperYear.value = dom.inputDocDate.value.slice(0, 4);
+        }
+        syncFilenamePreview();
+      });
+
+      dom.inputEmitter.addEventListener('input', () => syncFilenamePreview());
+      dom.inputSubject.addEventListener('input', () => syncFilenamePreview());
+      dom.inputContext.addEventListener('input', () => {
+        updateContextChipStyles();
+        syncFilenamePreview();
+      });
+
+      dom.contextChips.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-context]');
+        if (!btn) return;
+        const val = btn.dataset.context;
+        dom.inputContext.value = dom.inputContext.value.trim().toLowerCase() === val.toLowerCase() ? '' : val;
+        updateContextChipStyles();
+        syncFilenamePreview();
+      });
+
+      dom.chkUseChrono.addEventListener('change', () => {
+        updateChronoDisplays();
+        syncFilenamePreview();
+      });
+
+      dom.chkPaperOriginal.addEventListener('change', () => {
+        dom.paperRefFields.classList.toggle('hidden', !dom.chkPaperOriginal.checked);
+        syncFilenamePreview();
+      });
+
+      dom.selectPaperCat.addEventListener('change', () => syncFilenamePreview());
+      dom.inputPaperYear.addEventListener('input', () => syncFilenamePreview());
+
+      dom.inputFilename.addEventListener('input', () => {
+        state.filenameManuallyEdited = true;
+      });
+
+      dom.btnResetFilename.addEventListener('click', () => {
+        syncFilenamePreview(true);
+        showToast('Nom de fichier recalculé.', 'info');
+      });
+
+      dom.btnResetForm.addEventListener('click', () => {
+        resetDocumentForm(false);
+        showToast('Champs réinitialisés.', 'info');
+      });
+
+      // Actions par page
       dom.pagesList.addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
@@ -829,341 +1899,9 @@
         }
       });
 
-      /* =========================================================
-         GÉNÉRATION DU PDF A4 AVEC jsPDF
-         ========================================================= */
-
-      /**
-       * Compile toutes les pages en un Blob PDF format A4 optimisé
-       * @returns {Promise<{ blob: Blob, fileName: string }>}
-       */
-      async function generatePdfBlob() {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-          throw new Error('La bibliothèque jsPDF n\'est pas chargée.');
-        }
-
-        const { jsPDF } = window.jspdf;
-        const pdf = new jsPDF({
-          orientation: 'portrait',
-          unit: 'mm',
-          format: 'a4',
-          compress: true,
-        });
-
-        const pageWidth = 210;  // A4 largeur en mm
-        const pageHeight = 297; // A4 hauteur en mm
-        const margin = 8;       // Marge propre de 8mm
-        const maxW = pageWidth - margin * 2;
-        const maxH = pageHeight - margin * 2;
-
-        for (let i = 0; i < state.pages.length; i++) {
-          if (i > 0) pdf.addPage();
-          const imgData = state.pages[i].previewDataUrl;
-          const img = await loadImage(imgData);
-
-          // Calcul du ratio pour centrer l'image sans déformation dans la page A4
-          const imgRatio = img.naturalWidth / img.naturalHeight;
-          const boxRatio = maxW / maxH;
-
-          let drawW, drawH;
-          if (imgRatio > boxRatio) {
-            drawW = maxW;
-            drawH = maxW / imgRatio;
-          } else {
-            drawH = maxH;
-            drawW = maxH * imgRatio;
-          }
-
-          const offsetX = (pageWidth - drawW) / 2;
-          const offsetY = (pageHeight - drawH) / 2;
-
-          pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
-        }
-
-        let fileName = dom.inputFilename.value.trim() || generateDefaultFilename(state.session && state.session.username);
-        if (!fileName.toLowerCase().endsWith('.pdf')) {
-          fileName += '.pdf';
-        }
-
-        const blob = pdf.output('blob');
-        return { blob, fileName };
-      }
-
-      /* =========================================================
-         STATUT D'ENVOI
-         ========================================================= */
-      function showUploadStatus(type, title, message, percent = null, showKdriveLink = false) {
-        const box = dom.uploadStatusBox;
-        box.classList.remove('hidden', 'bg-sky-50', 'border-sky-200', 'text-sky-900', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-amber-50', 'border-amber-200', 'text-amber-900', 'bg-red-50', 'border-red-200', 'text-red-900');
-
-        if (type === 'loading') {
-          box.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-900');
-          dom.uploadProgressTrack.classList.remove('hidden');
-        } else if (type === 'success') {
-          box.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-900');
-          dom.uploadProgressTrack.classList.add('hidden');
-        } else if (type === 'warning') {
-          box.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-900');
-          dom.uploadProgressTrack.classList.add('hidden');
-        } else {
-          box.classList.add('bg-red-50', 'border-red-200', 'text-red-900');
-          dom.uploadProgressTrack.classList.add('hidden');
-        }
-
-        dom.uploadStatusTitle.textContent = title;
-        dom.uploadStatusMessage.textContent = message;
-        dom.uploadStatusPercent.textContent = percent !== null ? `${percent}%` : '';
-        if (percent !== null) {
-          dom.uploadProgressBar.style.width = `${percent}%`;
-        }
-
-        if (showKdriveLink) {
-          const driveId = state.session?.driveId || '4754980';
-          const dirId = state.session?.directoryId || '30';
-          dom.uploadKdriveLink.href = `https://ksuite.infomaniak.com/2471072/kdrive/app/drive/${encodeURIComponent(driveId)}/files/${encodeURIComponent(dirId)}`;
-          dom.uploadKdriveLink.classList.remove('hidden');
-        } else {
-          dom.uploadKdriveLink.classList.add('hidden');
-        }
-
-        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-
-      function hideUploadStatus() {
-        dom.uploadStatusBox.classList.add('hidden');
-        dom.uploadKdriveLink.classList.add('hidden');
-      }
-
-      function setProcessing(flag) {
-        state.isProcessing = flag;
-        dom.btnUploadKdrive.disabled = flag || state.pages.length === 0;
-        dom.btnSharePdf.disabled = flag || state.pages.length === 0;
-        dom.btnDownloadPdf.disabled = flag || state.pages.length === 0;
-      }
-
-      /**
-       * Envoi direct du PDF via le proxy Cloudflare Worker ou l'API Infomaniak kDrive
-       */
-      async function handleUploadToKdrive() {
-        if (state.pages.length === 0) return;
-
-        const { token, proxyUrl, driveId, directoryId } = state.session || {};
-        if (!token || !token.trim()) {
-          showUploadStatus(
-            'warning',
-            'Jeton API manquant',
-            'Vous n\'avez pas renseigné de Jeton API Infomaniak. Ouvrez les paramètres (icône engrenage) pour ajouter votre jeton, ou utilisez "Partager le PDF" / "Télécharger" ci-dessous.'
-          );
-          showToast('Jeton API requis pour l\'envoi direct.', 'warning');
-          return;
-        }
-
-        setProcessing(true);
-        try {
-          showUploadStatus('loading', 'Génération du PDF...', 'Compilation de vos pages au format A4.', 30);
-          const { blob: pdfBlob, fileName } = await generatePdfBlob();
-
-          showUploadStatus('loading', 'Envoi vers kDrive...', `Téléversement de "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko)...`, 65);
-
-          // Utilisation du proxy Cloudflare (sans slash final) ou de l'API Infomaniak par défaut
-          const baseUrl = (proxyUrl && proxyUrl.trim())
-            ? proxyUrl.trim().replace(/\/+$/, '')
-            : 'https://api.infomaniak.com';
-
-          const url = `${baseUrl}/3/drive/${encodeURIComponent(driveId)}/upload?directory_id=${encodeURIComponent(directoryId)}&file_name=${encodeURIComponent(fileName)}&total_size=${pdfBlob.size}&conflict=rename`;
-
-          const response = await fetch(url, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token.trim()}`,
-              'Content-Type': 'application/pdf',
-            },
-            body: pdfBlob,
-          });
-
-          if (!response.ok) {
-            let errDetail = `Code HTTP ${response.status}`;
-            try {
-              const errJson = await response.json();
-              if (errJson && errJson.error && errJson.error.description) {
-                errDetail += ` : ${errJson.error.description}`;
-              }
-            } catch (_) {}
-            throw new Error(`API_ERROR:${errDetail}`);
-          }
-
-          showUploadStatus(
-            'success',
-            'Document envoyé sur kDrive !',
-            `Le fichier "${fileName}" a été enregistré dans kDrive #${driveId} (Dossier #${directoryId}).`,
-            100,
-            true
-          );
-          showToast('Fichier enregistré sur kDrive !', 'success');
-        } catch (err) {
-          console.error('Erreur upload kDrive:', err);
-          if (err.message && err.message.startsWith('API_ERROR:')) {
-            showUploadStatus(
-              'error',
-              'Erreur de l\'API Infomaniak',
-              `${err.message.replace('API_ERROR:', '')}. Vérifiez votre Jeton API, le Drive ID (${driveId}) et le Dossier ID (${directoryId}).`
-            );
-          } else {
-            showUploadStatus(
-              'warning',
-              'Erreur réseau ou blocage CORS',
-              'Impossible de joindre le serveur. Vérifiez l\'URL de votre Worker Cloudflare dans les paramètres (icône engrenage en haut à droite), ou utilisez le bouton "Partager le PDF" ci-dessous pour envoyer directement le fichier vers l\'application mobile kDrive.'
-            );
-          }
-          showToast('Échec de l\'envoi direct.', 'error');
-        } finally {
-          setProcessing(false);
-        }
-      }
-
-      /**
-       * Partage natif (Web Share API vers l'app kDrive)
-       */
-      async function handleSharePdf() {
-        if (state.pages.length === 0) return;
-
-        setProcessing(true);
-        try {
-          showToast('Création du PDF pour le partage...', 'info');
-          const { blob: pdfBlob, fileName } = await generatePdfBlob();
-          const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
-
-          if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
-            try {
-              await navigator.share({
-                files: [pdfFile],
-                title: fileName,
-                text: `Document scanné avec kDrive Scanner (${fileName})`,
-              });
-              showToast('Partage effectué !', 'success');
-              return;
-            } catch (shareErr) {
-              if (shareErr.name === 'AbortError') {
-                showToast('Partage annulé.', 'info');
-                return;
-              }
-            }
-          }
-
-          showToast('Partage natif non supporté ici, téléchargement lancé...', 'warning');
-          triggerBlobDownload(pdfBlob, fileName);
-        } catch (err) {
-          console.error('Erreur partage PDF:', err);
-          showToast('Impossible de générer le PDF.', 'error');
-        } finally {
-          setProcessing(false);
-        }
-      }
-
-      /**
-       * Téléchargement direct du PDF sur l'appareil
-       */
-      async function handleDownloadPdf() {
-        if (state.pages.length === 0) return;
-
-        setProcessing(true);
-        try {
-          showToast('Génération du PDF...', 'info');
-          const { blob: pdfBlob, fileName } = await generatePdfBlob();
-          triggerBlobDownload(pdfBlob, fileName);
-          showToast(`PDF téléchargé : ${fileName}`, 'success');
-        } catch (err) {
-          console.error('Erreur téléchargement PDF:', err);
-          showToast('Impossible de générer le PDF.', 'error');
-        } finally {
-          setProcessing(false);
-        }
-      }
-
-      function triggerBlobDownload(blob, fileName) {
-        const blobUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = blobUrl;
-        a.download = fileName;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
-      }
-
-      // Soumission du formulaire de connexion / paramètres
-      dom.loginForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const username = dom.inputUsername.value.trim();
-        if (!username) {
-          showToast('Veuillez saisir votre nom ou identifiant.', 'warning');
-          return;
-        }
-
-        const session = {
-          username,
-          token: dom.inputToken.value.trim(),
-          proxyUrl: dom.inputProxyUrl.value.trim(),
-          driveId: dom.inputDriveId.value.trim() || '4754980',
-          directoryId: dom.inputDirId.value.trim() || '30',
-        };
-
-        const wasEditing = state.isEditingSettings;
-        state.isEditingSettings = false;
-        saveSession(session);
-        if (!dom.inputFilename.value.trim()) {
-          dom.inputFilename.value = generateDefaultFilename();
-        }
-        updateScreenView();
-        showToast(wasEditing ? 'Paramètres mis à jour !' : `Bienvenue, ${username} !`, 'success');
-      });
-
-      // Ouvrir les paramètres depuis le scanner
-      dom.settingsBtn.addEventListener('click', () => {
-        state.isEditingSettings = true;
-        updateScreenView();
-      });
-
-      // Annuler l'édition des paramètres
-      dom.btnCancelSettings.addEventListener('click', () => {
-        state.isEditingSettings = false;
-        updateScreenView();
-      });
-
-      // Déconnexion
-      dom.logoutBtn.addEventListener('click', () => {
-        localStorage.removeItem(STORAGE_KEY);
-        state.session = null;
-        state.isEditingSettings = false;
-        dom.inputFilename.value = '';
-        hideUploadStatus();
-        updateScreenView();
-        showToast('Vous avez été déconnecté.', 'info');
-      });
-
-      // Déclenchement caméra et galerie
-      dom.btnScanCamera.addEventListener('click', () => dom.cameraInput.click());
-      dom.btnImportGallery.addEventListener('click', () => dom.galleryInput.click());
-
-      dom.cameraInput.addEventListener('change', (e) => {
-        handleFilesSelected(e.target.files);
-        e.target.value = ''; // Permet de reprendre une photo immédiatement
-      });
-
-      dom.galleryInput.addEventListener('change', (e) => {
-        handleFilesSelected(e.target.files);
-        e.target.value = '';
-      });
-
-      // Réinitialiser le nom de fichier
-      dom.btnResetFilename.addEventListener('click', () => {
-        dom.inputFilename.value = generateDefaultFilename();
-        showToast('Nom de fichier réinitialisé.', 'info');
-      });
-
-      // Tout effacer
       dom.btnClearAll.addEventListener('click', () => {
         state.pages = [];
+        state.currentDocChronoConsumed = false;
         renderPages();
         hideUploadStatus();
         showToast('Toutes les pages ont été effacées.', 'info');
@@ -1173,10 +1911,82 @@
       dom.btnUploadKdrive.addEventListener('click', handleUploadToKdrive);
       dom.btnSharePdf.addEventListener('click', handleSharePdf);
       dom.btnDownloadPdf.addEventListener('click', handleDownloadPdf);
+
+      // Historique : recherche, réglage chrono, CSV, suppression
+      dom.inputHistorySearch.addEventListener('input', () => renderHistory());
+
+      dom.inputChronoNext.addEventListener('change', () => {
+        const val = Math.max(1, parseInt(dom.inputChronoNext.value, 10) || 1);
+        state.chronoNext = val;
+        saveChrono();
+        syncFilenamePreview();
+        showToast(`Prochain n° chrono fixé à #${formatChronoNum(val)}.`, 'info');
+      });
+
+      dom.btnExportCsv.addEventListener('click', exportHistoryToCsv);
+
+      dom.btnClearHistory.addEventListener('click', () => {
+        if (state.history.length === 0) return;
+        if (!window.confirm('Effacer tout l\'historique local sur cet appareil ? (Vos fichiers sur kDrive restent intacts.)')) {
+          return;
+        }
+        state.history = [];
+        saveHistory();
+        renderHistory();
+        showToast('Historique vidé.', 'info');
+      });
+
+      dom.historyList.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-hist-action]');
+        if (!btn) return;
+        const action = btn.dataset.histAction;
+        const id = btn.dataset.id;
+        const item = state.history.find((h) => h.id === id);
+        if (!item) return;
+
+        if (action === 'delete') {
+          state.history = state.history.filter((h) => h.id !== id);
+          saveHistory();
+          renderHistory();
+          showToast('Entrée supprimée de l\'historique.', 'info');
+        } else if (action === 'preview' && item.thumbnail) {
+          dom.previewModalTitle.textContent = item.fileName;
+          dom.previewModalImg.src = item.thumbnail;
+          dom.previewModal.classList.remove('hidden');
+        }
+      });
+
+      // Modale chrono après envoi
+      dom.btnModalNextDoc.addEventListener('click', () => {
+        dom.chronoModal.classList.add('hidden');
+        resetDocumentForm(true);
+        showToast('Prêt pour le document suivant.', 'info');
+      });
+
+      dom.btnModalClose.addEventListener('click', () => {
+        dom.chronoModal.classList.add('hidden');
+        syncFilenamePreview();
+      });
+
+      // Modale aperçu miniature
+      dom.btnClosePreview.addEventListener('click', () => {
+        dom.previewModal.classList.add('hidden');
+      });
+      dom.previewModal.addEventListener('click', (e) => {
+        if (e.target === dom.previewModal) {
+          dom.previewModal.classList.add('hidden');
+        }
+      });
+
       /* =========================================================
-         INITIALISATION AU CHARGEMENT
+         INITIALISATION
          ========================================================= */
       loadSession();
+      loadChrono();
+      loadHistory();
+      updateChronoDisplays();
+      dom.historyTabCount.textContent = state.history.length;
+      resetDocumentForm(false);
       updateScreenView();
       renderPages();
     })();
