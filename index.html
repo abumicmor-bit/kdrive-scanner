@@ -39,6 +39,9 @@
   <!-- jsPDF via CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
+  <!-- Tesseract.js v5 (OCR local en WebAssembly) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
   <style>
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -90,7 +93,7 @@
           </svg>
         </div>
         <h1 class="text-2xl font-bold text-slate-900 tracking-tight">kDrive Scanner</h1>
-        <p class="text-sm text-slate-500 mt-1">Numérisez et classez vos documents vers 00 À traiter</p>
+        <p class="text-sm text-slate-500 mt-1">Numérisez avec OCR et classez vers 00 À traiter</p>
       </div>
 
       <form id="login-form" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-5">
@@ -288,7 +291,6 @@
            ======================================================= -->
       <main id="panel-scanner" class="flex-1 p-4 space-y-4 overflow-y-auto pb-44">
 
-        <!-- Inputs fichiers cachés -->
         <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" />
         <input type="file" id="gallery-input" accept="image/*" multiple class="hidden" />
 
@@ -318,10 +320,10 @@
           </button>
         </div>
 
-        <!-- Carte Nommage structuré (§4, §5 & Option 2 Chrono) -->
+        <!-- Carte Nommage structuré (§4, §5, Chrono & OCR) -->
         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Nommage &amp; Repère papier</span>
+            <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Nommage, OCR &amp; Repère</span>
             <div class="flex items-center gap-1.5">
               <span id="chrono-preview-pill" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">#001</span>
               <button
@@ -334,7 +336,6 @@
             </div>
           </div>
 
-          <!-- Ligne 1 : Date du document + Émetteur -->
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label for="input-doc-date" class="block text-[11px] font-semibold text-slate-500 mb-1">Date du document</label>
@@ -355,7 +356,6 @@
             </div>
           </div>
 
-          <!-- Ligne 2 : Sujet -->
           <div>
             <label for="input-subject" class="block text-[11px] font-semibold text-slate-500 mb-1">Sujet</label>
             <input
@@ -366,7 +366,6 @@
             />
           </div>
 
-          <!-- Ligne 3 : Précision (bien ou personne) + raccourcis -->
           <div>
             <label for="input-context" class="block text-[11px] font-semibold text-slate-500 mb-1">Bien ou personne (facultatif)</label>
             <input
@@ -385,8 +384,18 @@
             </div>
           </div>
 
-          <!-- Options Chrono & Original papier (§5) -->
+          <!-- Options OCR, Chrono & Original papier -->
           <div class="pt-2 border-t border-slate-100 space-y-2.5">
+            <div class="bg-sky-50/70 border border-sky-100 rounded-xl p-2.5 space-y-1">
+              <label class="flex items-center justify-between gap-2 cursor-pointer">
+                <span class="text-xs font-semibold text-slate-800">Activer l'OCR français (PDF lisible par IA)</span>
+                <input type="checkbox" id="chk-enable-ocr" checked class="w-4 h-4 accent-kdrive rounded" />
+              </label>
+              <p class="text-[10px] text-slate-500 leading-snug">
+                Intègre un calque texte invisible dans le PDF. Le 1er scan télécharge le modèle français (~12 Mo), ensuite mis en cache.
+              </p>
+            </div>
+
             <label class="flex items-center justify-between gap-2 cursor-pointer">
               <span class="text-xs font-medium text-slate-700">Ajouter n° chrono papier (<span id="label-chrono-code" class="font-bold text-amber-700">N001</span>)</span>
               <input type="checkbox" id="chk-use-chrono" checked class="w-4 h-4 accent-kdrive rounded" />
@@ -425,7 +434,6 @@
             </div>
           </div>
 
-          <!-- Aperçu / Édition manuelle du nom PDF final -->
           <div class="pt-2 border-t border-slate-100">
             <div class="flex items-center justify-between mb-1">
               <label for="input-filename" class="text-[11px] font-semibold text-slate-500">Nom final du fichier PDF</label>
@@ -473,16 +481,29 @@
         <!-- Liste des pages scannées -->
         <div id="pages-list" class="space-y-4"></div>
 
-        <!-- Zone de statut d'envoi -->
+        <!-- Zone de statut d'envoi + Résumé OCR -->
         <div id="upload-status-box" class="hidden rounded-2xl p-4 border text-sm space-y-2">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <span id="upload-status-title" class="font-semibold">Envoi en cours...</span>
-            <span id="upload-status-percent" class="text-xs font-bold"></span>
+            <span id="upload-status-percent" class="text-xs font-bold shrink-0"></span>
           </div>
           <div id="upload-progress-track" class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
             <div id="upload-progress-bar" class="h-full bg-kdrive transition-all duration-300 w-0"></div>
           </div>
           <p id="upload-status-message" class="text-xs leading-relaxed"></p>
+
+          <!-- Compteur de caractères OCR + bouton aperçu texte -->
+          <div id="ocr-summary-box" class="hidden pt-1 flex items-center justify-between gap-2 flex-wrap border-t border-black/10">
+            <span id="ocr-summary-text" class="text-xs font-semibold"></span>
+            <button
+              type="button"
+              id="btn-view-ocr-text"
+              class="hidden text-xs font-semibold underline hover:opacity-80"
+            >
+              Voir le texte extrait
+            </button>
+          </div>
+
           <a
             id="upload-kdrive-link"
             href="https://ksuite.infomaniak.com/2471072/kdrive/app/drive/4754980/files/30"
@@ -503,7 +524,6 @@
            ======================================================= -->
       <section id="panel-history" class="hidden flex-1 p-4 space-y-4 overflow-y-auto pb-10">
 
-        <!-- Recherche + Actions CSV / Chrono -->
         <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-3">
           <div class="relative">
             <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -551,17 +571,15 @@
           </div>
         </div>
 
-        <!-- Liste vide historique -->
         <div id="history-empty" class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
           <p class="text-sm font-semibold text-slate-700">Aucun document dans l'historique</p>
-          <p class="text-xs text-slate-400 mt-1">Chaque PDF envoyé vers kDrive (ou partagé/téléchargé) apparaît ici avec sa miniature et son numéro chrono.</p>
+          <p class="text-xs text-slate-400 mt-1">Chaque PDF envoyé vers kDrive (ou partagé/téléchargé) apparaît ici avec sa miniature, son chrono et son compteur OCR.</p>
         </div>
 
-        <!-- Cartes d'historique -->
         <div id="history-list" class="space-y-3"></div>
       </section>
 
-      <!-- Barre d'actions fixe en bas d'écran (uniquement sur l'onglet Scanner) -->
+      <!-- Barre d'actions fixe en bas d'écran -->
       <footer id="scanner-footer" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/95 backdrop-blur-md border-t border-slate-200 p-4 space-y-2.5 z-20 shadow-[0_-8px_24px_rgba(15,23,42,0.06)]">
         <button
           type="button"
@@ -603,7 +621,7 @@
       </footer>
     </section>
 
-    <!-- Modale de confirmation après envoi (gros numéro chrono à noter au crayon) -->
+    <!-- Modale de confirmation après envoi (chrono + statut OCR) -->
     <div id="chrono-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-5">
       <div class="bg-white rounded-3xl max-w-[380px] w-full p-6 text-center shadow-2xl space-y-4">
         <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
@@ -620,6 +638,17 @@
           <p class="text-[11px] font-semibold uppercase tracking-wider text-amber-700">À noter au crayon sur le papier</p>
           <p id="modal-chrono-number" class="text-4xl font-extrabold text-amber-900 tracking-tight mt-1">#001</p>
           <p id="modal-paper-ref" class="hidden text-xs font-bold text-slate-700 mt-1.5"></p>
+        </div>
+
+        <div id="modal-ocr-row" class="flex items-center justify-center gap-2 flex-wrap">
+          <span id="modal-ocr-badge" class="px-2.5 py-1 rounded-full text-xs font-semibold"></span>
+          <button
+            type="button"
+            id="btn-modal-view-ocr"
+            class="hidden text-xs font-semibold text-kdrive underline hover:text-kdrive-dark"
+          >
+            Voir le texte
+          </button>
         </div>
 
         <div class="space-y-2 pt-1">
@@ -654,6 +683,25 @@
       </div>
     </div>
 
+    <!-- Visionneuse du texte OCR extrait -->
+    <div id="ocr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-[440px] w-full overflow-hidden shadow-2xl flex flex-col max-h-[82dvh]">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h3 class="text-xs font-bold text-slate-900">Texte OCR embarqué dans le PDF</h3>
+            <p id="ocr-modal-meta" class="text-[11px] text-slate-500 truncate"></p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btn-copy-ocr-text" class="px-2.5 py-1.5 rounded-lg bg-kdrive-light text-kdrive hover:bg-sky-100 text-xs font-semibold">Copier</button>
+            <button type="button" id="btn-close-ocr-modal" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 text-xs font-bold">Fermer</button>
+          </div>
+        </div>
+        <div class="p-4 overflow-y-auto bg-slate-50 flex-1">
+          <pre id="ocr-modal-content" class="whitespace-pre-wrap break-words font-mono text-xs text-slate-800 leading-relaxed"></pre>
+        </div>
+      </div>
+    </div>
+
     <!-- Conteneur de Toasts -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 w-[calc(100%-2rem)] max-w-[440px] z-50 space-y-2 pointer-events-none"></div>
   </div>
@@ -668,7 +716,12 @@
       const STORAGE_KEY = 'kdrive_scanner_session_v1';
       const HISTORY_KEY = 'kdrive_scanner_history_v1';
       const CHRONO_KEY = 'kdrive_scanner_chrono_v1';
+      const OCR_PREF_KEY = 'kdrive_scanner_ocr_enabled_v1';
       const MAX_HISTORY_ITEMS = 300;
+
+      let tesseractWorker = null;
+      let tesseractWorkerPromise = null;
+      let activeOcrProgressFn = null;
 
       const state = {
         session: null,
@@ -680,6 +733,8 @@
         isEditingSettings: false,
         filenameManuallyEdited: false,
         currentDocChronoConsumed: false,
+        lastOcrText: '',
+        lastOcrCharCount: 0,
       };
 
       const dom = {
@@ -725,6 +780,7 @@
         inputSubject: document.getElementById('input-subject'),
         inputContext: document.getElementById('input-context'),
         contextChips: document.getElementById('context-chips'),
+        chkEnableOcr: document.getElementById('chk-enable-ocr'),
         chkUseChrono: document.getElementById('chk-use-chrono'),
         chkPaperOriginal: document.getElementById('chk-paper-original'),
         paperRefFields: document.getElementById('paper-ref-fields'),
@@ -744,6 +800,9 @@
         uploadProgressTrack: document.getElementById('upload-progress-track'),
         uploadProgressBar: document.getElementById('upload-progress-bar'),
         uploadStatusMessage: document.getElementById('upload-status-message'),
+        ocrSummaryBox: document.getElementById('ocr-summary-box'),
+        ocrSummaryText: document.getElementById('ocr-summary-text'),
+        btnViewOcrText: document.getElementById('btn-view-ocr-text'),
         uploadKdriveLink: document.getElementById('upload-kdrive-link'),
 
         btnUploadKdrive: document.getElementById('btn-upload-kdrive'),
@@ -762,6 +821,9 @@
         modalChronoBlock: document.getElementById('modal-chrono-block'),
         modalChronoNumber: document.getElementById('modal-chrono-number'),
         modalPaperRef: document.getElementById('modal-paper-ref'),
+        modalOcrRow: document.getElementById('modal-ocr-row'),
+        modalOcrBadge: document.getElementById('modal-ocr-badge'),
+        btnModalViewOcr: document.getElementById('btn-modal-view-ocr'),
         btnModalNextDoc: document.getElementById('btn-modal-next-doc'),
         btnModalClose: document.getElementById('btn-modal-close'),
 
@@ -769,6 +831,12 @@
         previewModalTitle: document.getElementById('preview-modal-title'),
         previewModalImg: document.getElementById('preview-modal-img'),
         btnClosePreview: document.getElementById('btn-close-preview'),
+
+        ocrModal: document.getElementById('ocr-modal'),
+        ocrModalMeta: document.getElementById('ocr-modal-meta'),
+        ocrModalContent: document.getElementById('ocr-modal-content'),
+        btnCopyOcrText: document.getElementById('btn-copy-ocr-text'),
+        btnCloseOcrModal: document.getElementById('btn-close-ocr-modal'),
 
         toastContainer: document.getElementById('toast-container'),
       };
@@ -796,6 +864,10 @@
         return String(Math.max(1, parseInt(num, 10) || 1)).padStart(3, '0');
       }
 
+      function formatNumberFr(num) {
+        return Number(num || 0).toLocaleString('fr-BE');
+      }
+
       function sanitizeSegment(text) {
         return String(text || '')
           .trim()
@@ -803,6 +875,23 @@
           .replace(/\s+/g, '-')
           .replace(/-+/g, '-')
           .replace(/^[-_]+|[-_]+$/g, '');
+      }
+
+      function normalizePdfText(str) {
+        return String(str || '')
+          .replace(/[\u00A0\u202F]/g, ' ')
+          .replace(/œ/g, 'oe')
+          .replace(/Œ/g, 'OE')
+          .replace(/æ/g, 'ae')
+          .replace(/Æ/g, 'AE')
+          .replace(/[’‘`´]/g, "'")
+          .replace(/[“”«»]/g, '"')
+          .replace(/[–—−]/g, '-')
+          .replace(/…/g, '...')
+          .replace(/€/g, 'EUR')
+          .replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
       }
 
       function showToast(message, type = 'info') {
@@ -824,7 +913,7 @@
       }
 
       /* =========================================================
-         STOCKAGE : SESSION, CHRONO, HISTORIQUE
+         STOCKAGE : SESSION, CHRONO, HISTORIQUE, PRÉFÉRENCE OCR
          ========================================================= */
 
       function loadSession() {
@@ -850,6 +939,23 @@
         } catch (err) {
           console.error('Erreur sauvegarde session:', err);
         }
+      }
+
+      function loadOcrPref() {
+        try {
+          const raw = localStorage.getItem(OCR_PREF_KEY);
+          if (raw === 'false') {
+            dom.chkEnableOcr.checked = false;
+            return;
+          }
+        } catch (_) {}
+        dom.chkEnableOcr.checked = true;
+      }
+
+      function saveOcrPref() {
+        try {
+          localStorage.setItem(OCR_PREF_KEY, String(dom.chkEnableOcr.checked));
+        } catch (_) {}
       }
 
       function loadChrono() {
@@ -908,7 +1014,6 @@
         try {
           localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
         } catch (err) {
-          // Si le stockage local est plein, on retire les plus anciennes miniatures
           for (let i = state.history.length - 1; i >= 0; i--) {
             if (state.history[i].thumbnail) {
               state.history[i].thumbnail = '';
@@ -985,6 +1090,8 @@
         dom.inputPaperYear.value = today.slice(0, 4);
         state.filenameManuallyEdited = false;
         state.currentDocChronoConsumed = false;
+        state.lastOcrText = '';
+        state.lastOcrCharCount = 0;
 
         if (clearPages) {
           state.pages = [];
@@ -1068,7 +1175,7 @@
       }
 
       /* =========================================================
-         TRAITEMENT D'IMAGE CANVAS (ROTATION, SCAN N&B, MINIATURE)
+         TRAITEMENT D'IMAGE CANVAS (VISUEL, OCR DOUX, MINIATURE)
          ========================================================= */
 
       function loadImage(src) {
@@ -1134,6 +1241,60 @@
         return canvas.toDataURL('image/jpeg', 0.86);
       }
 
+      /**
+       * Prépare une image optimisée pour Tesseract (niveaux de gris doux, sans seuillage destructif)
+       */
+      async function prepareImageForOcr(dataUrl, rotation = 0, maxDim = 1800) {
+        const img = await loadImage(dataUrl);
+        let width = img.naturalWidth;
+        let height = img.naturalHeight;
+        if (width > maxDim || height > maxDim) {
+          const ratio = Math.min(maxDim / width, maxDim / height);
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        const rad = (rotation * Math.PI) / 180;
+
+        if (rotation === 90 || rotation === 270) {
+          canvas.width = height;
+          canvas.height = width;
+        } else {
+          canvas.width = width;
+          canvas.height = height;
+        }
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(rad);
+        ctx.drawImage(img, -width / 2, -height / 2, width, height);
+        ctx.restore();
+
+        // Niveaux de gris + contraste léger (respecte les ombres sans effacer l'encre)
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imageData.data;
+        const contrast = 1.18;
+        for (let i = 0; i < data.length; i += 4) {
+          let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          gray = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
+          data[i] = gray;
+          data[i + 1] = gray;
+          data[i + 2] = gray;
+        }
+        ctx.putImageData(imageData, 0, 0);
+
+        return {
+          dataUrl: canvas.toDataURL('image/jpeg', 0.92),
+          width: canvas.width,
+          height: canvas.height,
+        };
+      }
+
       async function createThumbnail(dataUrl, maxWidth = 220) {
         try {
           const img = await loadImage(dataUrl);
@@ -1178,6 +1339,7 @@
               previewDataUrl: optimizedUrl,
               rotation: 0,
               bwFilter: false,
+              ocrResult: null,
             });
           } catch (err) {
             console.error(err);
@@ -1189,6 +1351,108 @@
         renderPages();
         hideUploadStatus();
         showToast('Page(s) ajoutée(s) avec succès !', 'success');
+      }
+
+      /* =========================================================
+         MOTEUR OCR TESSERACT.JS (FRANÇAIS)
+         ========================================================= */
+
+      async function getTesseractWorker() {
+        if (tesseractWorker) return tesseractWorker;
+        if (!window.Tesseract || typeof window.Tesseract.createWorker !== 'function') {
+          throw new Error('Bibliothèque Tesseract.js non chargée.');
+        }
+
+        if (!tesseractWorkerPromise) {
+          tesseractWorkerPromise = window.Tesseract.createWorker('fra', 1, {
+            logger: (msg) => {
+              if (typeof activeOcrProgressFn === 'function') {
+                activeOcrProgressFn(msg);
+              }
+            },
+          })
+            .then((worker) => {
+              tesseractWorker = worker;
+              return worker;
+            })
+            .catch((err) => {
+              tesseractWorkerPromise = null;
+              throw err;
+            });
+        }
+
+        return tesseractWorkerPromise;
+      }
+
+      function extractLinesFromTesseractData(data) {
+        const rawLines = [];
+        if (data && Array.isArray(data.lines) && data.lines.length > 0) {
+          data.lines.forEach((l) => rawLines.push(l));
+        } else if (data && Array.isArray(data.blocks)) {
+          data.blocks.forEach((b) => {
+            (b.paragraphs || []).forEach((p) => {
+              (p.lines || []).forEach((l) => rawLines.push(l));
+            });
+          });
+        }
+
+        const cleanLines = [];
+        for (const line of rawLines) {
+          const text = normalizePdfText(line && line.text);
+          if (!text) continue;
+          const bbox = line && line.bbox ? line.bbox : null;
+          cleanLines.push({ text, bbox });
+        }
+
+        if (cleanLines.length === 0 && data && data.text) {
+          const fallback = normalizePdfText(data.text);
+          if (fallback) {
+            cleanLines.push({ text: fallback, bbox: null });
+          }
+        }
+
+        return cleanLines;
+      }
+
+      async function runOcrForPage(page, pageIndex, totalPages, onProgress) {
+        // Réutilise le résultat OCR si déjà calculé pour cette orientation
+        if (page.ocrResult && page.ocrResult.rotationUsed === page.rotation) {
+          return page.ocrResult;
+        }
+
+        activeOcrProgressFn = (msg) => {
+          if (!onProgress || !msg) return;
+          const pct = typeof msg.progress === 'number' ? Math.round(msg.progress * 100) : null;
+          if (msg.status === 'loading language traineddata') {
+            onProgress(`Téléchargement du dictionnaire français...`, pct);
+          } else if (msg.status === 'recognizing text') {
+            onProgress(`OCR page ${pageIndex + 1}/${totalPages}...`, pct);
+          } else if (msg.status === 'loading tesseract core' || msg.status === 'initializing api') {
+            onProgress(`Initialisation du moteur OCR...`, pct);
+          }
+        };
+
+        try {
+          const worker = await getTesseractWorker();
+          const prepared = await prepareImageForOcr(page.originalDataUrl, page.rotation, 1800);
+          const result = await worker.recognize(prepared.dataUrl);
+          const data = (result && result.data) || {};
+          const lines = extractLinesFromTesseractData(data);
+          const fullText = lines.map((l) => l.text).join('\n');
+          const charCount = fullText.replace(/\s+/g, '').length;
+
+          page.ocrResult = {
+            rotationUsed: page.rotation,
+            imgWidth: prepared.width,
+            imgHeight: prepared.height,
+            lines,
+            text: fullText,
+            charCount,
+          };
+          return page.ocrResult;
+        } finally {
+          activeOcrProgressFn = null;
+        }
       }
 
       /* =========================================================
@@ -1217,11 +1481,19 @@
           const card = document.createElement('div');
           card.className = 'bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden';
 
+          let ocrPageBadge = '';
+          if (page.ocrResult && page.ocrResult.rotationUsed === page.rotation) {
+            ocrPageBadge = page.ocrResult.charCount > 0
+              ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">OCR ${formatNumberFr(page.ocrResult.charCount)} car.</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">OCR 0 car.</span>`;
+          }
+
           card.innerHTML = `
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2.5 py-0.5 rounded-full bg-kdrive text-white text-xs font-bold">Page ${index + 1}</span>
                 ${page.bwFilter ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-white text-[10px] font-semibold">Scan N&amp;B</span>' : ''}
+                ${ocrPageBadge}
               </div>
               <div class="flex items-center gap-1">
                 <button type="button" data-action="up" data-index="${index}" ${index === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 disabled:opacity-30 transition" title="Monter">
@@ -1289,6 +1561,7 @@
             item.context,
             item.paperRef ? `[${item.paperRef}]` : '',
             item.method,
+            item.ocrExcerpt || '',
           ].join(' ').toLowerCase();
           return haystack.includes(query);
         });
@@ -1316,6 +1589,15 @@
             ? `<span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-[10px] font-bold">Papier [${escapeHtml(item.paperRef)}]</span>`
             : '';
 
+          let ocrBadge = '';
+          if (item.ocrEnabled) {
+            ocrBadge = (item.ocrChars || 0) > 0
+              ? `<span class="px-1.5 py-0.5 rounded-md bg-sky-50 text-sky-700 text-[10px] font-semibold">OCR ${formatNumberFr(item.ocrChars)} car.</span>`
+              : `<span class="px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-700 text-[10px] font-semibold">OCR 0 car.</span>`;
+          } else if (item.ocrEnabled === false) {
+            ocrBadge = `<span class="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-medium">Sans OCR</span>`;
+          }
+
           const methodBadgeColor = item.method === 'kDrive'
             ? 'bg-emerald-50 text-emerald-700'
             : 'bg-slate-100 text-slate-600';
@@ -1336,6 +1618,7 @@
               <div class="flex items-center flex-wrap gap-1.5">
                 ${chronoBadge}
                 <span class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold ${methodBadgeColor}">${escapeHtml(item.method || 'kDrive')}</span>
+                ${ocrBadge}
                 ${paperBadge}
               </div>
               <p class="text-xs font-bold text-slate-800 break-all leading-snug">${escapeHtml(item.fileName)}</p>
@@ -1353,7 +1636,7 @@
         });
       }
 
-      async function recordHistoryEntry({ fileName, sizeBytes, method, kdriveUrl }) {
+      async function recordHistoryEntry({ fileName, sizeBytes, method, kdriveUrl, ocrEnabled, ocrChars, ocrText }) {
         const usedChrono = dom.chkUseChrono.checked ? state.chronoNext : null;
         const paperRef = getCurrentPaperRef();
         const firstPage = state.pages[0];
@@ -1373,6 +1656,9 @@
           uploadedAt: new Date().toISOString(),
           method,
           kdriveUrl: kdriveUrl || '',
+          ocrEnabled: Boolean(ocrEnabled),
+          ocrChars: ocrChars || 0,
+          ocrExcerpt: (ocrText || '').slice(0, 240),
           thumbnail,
         };
 
@@ -1404,6 +1690,8 @@
           'Repère papier',
           'Pages',
           'Taille (Ko)',
+          'OCR actif',
+          'Caractères OCR',
           'Méthode',
           'Lien kDrive',
         ];
@@ -1420,6 +1708,8 @@
           item.paperRef ? `[${item.paperRef}]` : '',
           item.pageCount || 1,
           item.sizeKo || 0,
+          item.ocrEnabled ? 'Oui' : 'Non',
+          item.ocrChars || 0,
           item.method || '',
           item.kdriveUrl || '',
         ].map(csvCell).join(';'));
@@ -1431,14 +1721,93 @@
       }
 
       /* =========================================================
-         GÉNÉRATION PDF A4 AVEC jsPDF
+         GÉNÉRATION PDF A4 AVEC CALQUE TEXTE INVISIBLE (jsPDF + OCR)
          ========================================================= */
 
-      async function generatePdfBlob() {
+      function addInvisibleOcrLayer(pdf, ocrResult, offsetX, offsetY, drawW, drawH, maxW) {
+        if (!ocrResult || !Array.isArray(ocrResult.lines) || ocrResult.lines.length === 0) {
+          return;
+        }
+
+        pdf.setFont('helvetica', 'normal');
+        const scaleX = ocrResult.imgWidth > 0 ? drawW / ocrResult.imgWidth : 1;
+        const scaleY = ocrResult.imgHeight > 0 ? drawH / ocrResult.imgHeight : 1;
+
+        let fallbackY = offsetY + 6;
+
+        for (const line of ocrResult.lines) {
+          const text = line.text;
+          if (!text) continue;
+
+          if (line.bbox) {
+            const x0 = Math.max(0, line.bbox.x0 || 0);
+            const y0 = Math.max(0, line.bbox.y0 || 0);
+            const x1 = Math.max(x0 + 1, line.bbox.x1 || ocrResult.imgWidth);
+            const y1 = Math.max(y0 + 1, line.bbox.y1 || y0 + 12);
+
+            const boxW = Math.max(4, (x1 - x0) * scaleX);
+            const boxH = Math.max(2, (y1 - y0) * scaleY);
+            const xMm = offsetX + x0 * scaleX;
+            const yBaselineMm = offsetY + (y1 - (y1 - y0) * 0.14) * scaleY;
+
+            let fontSizePt = Math.max(5, Math.min(48, (boxH / 0.352778) * 0.85));
+            pdf.setFontSize(fontSizePt);
+
+            const renderedW = pdf.getTextWidth(text);
+            if (renderedW > boxW && boxW > 5) {
+              fontSizePt = Math.max(4, fontSizePt * (boxW / renderedW));
+              pdf.setFontSize(fontSizePt);
+            }
+
+            pdf.text(text, xMm, yBaselineMm, { renderingMode: 'invisible' });
+          } else {
+            pdf.setFontSize(9);
+            const wrapped = pdf.splitTextToSize(text, maxW);
+            for (const wLine of wrapped) {
+              if (fallbackY > offsetY + drawH - 4) break;
+              pdf.text(wLine, offsetX, fallbackY, { renderingMode: 'invisible' });
+              fallbackY += 4;
+            }
+          }
+        }
+      }
+
+      async function generatePdfBlob(onStageProgress) {
         if (!window.jspdf || !window.jspdf.jsPDF) {
           throw new Error('La bibliothèque jsPDF n\'est pas chargée.');
         }
 
+        const ocrEnabled = Boolean(dom.chkEnableOcr.checked);
+        const totalPages = state.pages.length;
+        const ocrPageResults = [];
+        let ocrErrorMessage = '';
+
+        // Étape 1 : OCR page par page (si activé)
+        if (ocrEnabled) {
+          for (let i = 0; i < totalPages; i++) {
+            try {
+              const res = await runOcrForPage(state.pages[i], i, totalPages, (label, pagePct) => {
+                if (typeof onStageProgress === 'function') {
+                  const base = (i / totalPages) * 65;
+                  const slice = ((pagePct || 0) / 100) * (65 / totalPages);
+                  onStageProgress('Analyse OCR en cours...', label, Math.min(68, Math.round(5 + base + slice)));
+                }
+              });
+              ocrPageResults.push(res);
+            } catch (err) {
+              console.error(`Erreur OCR page ${i + 1}:`, err);
+              ocrErrorMessage = err.message || 'Moteur OCR indisponible';
+              ocrPageResults.push(null);
+            }
+          }
+          renderPages();
+        }
+
+        if (typeof onStageProgress === 'function') {
+          onStageProgress('Génération du PDF...', 'Assemblage des pages A4 et du calque texte.', 74);
+        }
+
+        // Étape 2 : Construction du PDF A4
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({
           orientation: 'portrait',
@@ -1453,7 +1822,11 @@
         const maxW = pageWidth - margin * 2;
         const maxH = pageHeight - margin * 2;
 
-        for (let i = 0; i < state.pages.length; i++) {
+        const textChunks = [];
+        let totalOcrChars = 0;
+        let emptyOcrPages = 0;
+
+        for (let i = 0; i < totalPages; i++) {
           if (i > 0) pdf.addPage();
           const imgData = state.pages[i].previewDataUrl;
           const img = await loadImage(imgData);
@@ -1474,6 +1847,18 @@
           const offsetY = (pageHeight - drawH) / 2;
 
           pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+
+          if (ocrEnabled) {
+            const pageOcr = ocrPageResults[i];
+            if (pageOcr && pageOcr.charCount > 0) {
+              addInvisibleOcrLayer(pdf, pageOcr, offsetX, offsetY, drawW, drawH, maxW);
+              totalOcrChars += pageOcr.charCount;
+              textChunks.push(`--- Page ${i + 1} (${pageOcr.charCount} car.) ---\n${pageOcr.text}`);
+            } else {
+              emptyOcrPages += 1;
+              textChunks.push(`--- Page ${i + 1} (0 car.) ---\n[Aucun texte reconnu]`);
+            }
+          }
         }
 
         let fileName = dom.inputFilename.value.trim() || buildStructuredFilename();
@@ -1481,12 +1866,24 @@
           fileName += '.pdf';
         }
 
+        const fullOcrText = textChunks.join('\n\n');
+        state.lastOcrText = fullOcrText;
+        state.lastOcrCharCount = totalOcrChars;
+
         const blob = pdf.output('blob');
-        return { blob, fileName };
+        return {
+          blob,
+          fileName,
+          ocrEnabled,
+          ocrChars: totalOcrChars,
+          ocrText: fullOcrText,
+          emptyOcrPages,
+          ocrErrorMessage,
+        };
       }
 
       /* =========================================================
-         STATUT D'ENVOI & MODALE CHRONO
+         STATUT D'ENVOI, COMPTEUR OCR & MODALES
          ========================================================= */
 
       function getKdriveFolderUrl() {
@@ -1495,7 +1892,29 @@
         return `https://ksuite.infomaniak.com/2471072/kdrive/app/drive/${encodeURIComponent(driveId)}/files/${encodeURIComponent(dirId)}`;
       }
 
-      function showUploadStatus(type, title, message, percent = null, showKdriveLink = false) {
+      function updateOcrSummaryDisplay({ ocrEnabled, ocrChars, emptyOcrPages, ocrErrorMessage }) {
+        dom.ocrSummaryBox.classList.remove('hidden');
+        if (!ocrEnabled) {
+          dom.ocrSummaryText.textContent = 'OCR désactivé (PDF image uniquement)';
+          dom.btnViewOcrText.classList.add('hidden');
+          return;
+        }
+        if (ocrErrorMessage) {
+          dom.ocrSummaryText.textContent = `OCR indisponible (${ocrErrorMessage}) — 0 caractère`;
+          dom.btnViewOcrText.classList.add('hidden');
+          return;
+        }
+        if (ocrChars > 0) {
+          const extra = emptyOcrPages > 0 ? ` (${emptyOcrPages} page(s) vide(s))` : '';
+          dom.ocrSummaryText.textContent = `OCR intégré : ${formatNumberFr(ocrChars)} caractères extraits${extra}`;
+          dom.btnViewOcrText.classList.remove('hidden');
+        } else {
+          dom.ocrSummaryText.textContent = 'Attention : 0 caractère reconnu (vérifiez la netteté ou la rotation)';
+          dom.btnViewOcrText.classList.add('hidden');
+        }
+      }
+
+      function showUploadStatus(type, title, message, percent = null, showKdriveLink = false, ocrInfo = null) {
         const box = dom.uploadStatusBox;
         box.classList.remove(
           'hidden',
@@ -1526,6 +1945,12 @@
           dom.uploadProgressBar.style.width = `${percent}%`;
         }
 
+        if (ocrInfo) {
+          updateOcrSummaryDisplay(ocrInfo);
+        } else {
+          dom.ocrSummaryBox.classList.add('hidden');
+        }
+
         if (showKdriveLink) {
           dom.uploadKdriveLink.href = getKdriveFolderUrl();
           dom.uploadKdriveLink.classList.remove('hidden');
@@ -1538,7 +1963,14 @@
 
       function hideUploadStatus() {
         dom.uploadStatusBox.classList.add('hidden');
+        dom.ocrSummaryBox.classList.add('hidden');
         dom.uploadKdriveLink.classList.add('hidden');
+      }
+
+      function openOcrTextModal() {
+        dom.ocrModalMeta.textContent = `${formatNumberFr(state.lastOcrCharCount)} caractères extraits`;
+        dom.ocrModalContent.textContent = state.lastOcrText || '[Aucun texte extrait]';
+        dom.ocrModal.classList.remove('hidden');
       }
 
       function openChronoModal(entry) {
@@ -1558,6 +1990,20 @@
           dom.modalPaperRef.classList.remove('hidden');
         } else {
           dom.modalPaperRef.classList.add('hidden');
+        }
+
+        if (!entry.ocrEnabled) {
+          dom.modalOcrBadge.textContent = 'Sans OCR';
+          dom.modalOcrBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600';
+          dom.btnModalViewOcr.classList.add('hidden');
+        } else if (entry.ocrChars > 0) {
+          dom.modalOcrBadge.textContent = `OCR : ${formatNumberFr(entry.ocrChars)} caractères`;
+          dom.modalOcrBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800';
+          dom.btnModalViewOcr.classList.remove('hidden');
+        } else {
+          dom.modalOcrBadge.textContent = 'Attention : 0 caractère OCR';
+          dom.modalOcrBadge.className = 'px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+          dom.btnModalViewOcr.classList.add('hidden');
         }
 
         dom.chronoModal.classList.remove('hidden');
@@ -1590,10 +2036,25 @@
 
         setProcessing(true);
         try {
-          showUploadStatus('loading', 'Génération du PDF...', 'Compilation de vos pages au format A4.', 30);
-          const { blob: pdfBlob, fileName } = await generatePdfBlob();
+          showUploadStatus(
+            'loading',
+            dom.chkEnableOcr.checked ? 'Préparation OCR...' : 'Génération du PDF...',
+            dom.chkEnableOcr.checked ? 'Reconnaissance du texte français en cours.' : 'Compilation des pages au format A4.',
+            10
+          );
 
-          showUploadStatus('loading', 'Envoi vers kDrive...', `Téléversement de "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko)...`, 65);
+          const pdfResult = await generatePdfBlob((title, msg, pct) => {
+            showUploadStatus('loading', title, msg, pct);
+          });
+
+          const { blob: pdfBlob, fileName } = pdfResult;
+
+          showUploadStatus(
+            'loading',
+            'Envoi vers kDrive...',
+            `Téléversement de "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko)...`,
+            85
+          );
 
           const baseUrl = (proxyUrl && proxyUrl.trim())
             ? proxyUrl.trim().replace(/\/+$/, '')
@@ -1626,16 +2087,26 @@
             sizeBytes: pdfBlob.size,
             method: 'kDrive',
             kdriveUrl: getKdriveFolderUrl(),
+            ocrEnabled: pdfResult.ocrEnabled,
+            ocrChars: pdfResult.ocrChars,
+            ocrText: pdfResult.ocrText,
           });
 
+          const statusType = (pdfResult.ocrEnabled && pdfResult.ocrChars === 0) ? 'warning' : 'success';
           showUploadStatus(
-            'success',
+            statusType,
             'Document envoyé sur kDrive !',
             `Le fichier "${fileName}" a été enregistré dans kDrive #${driveId} (Dossier #${directoryId}).`,
             100,
-            true
+            true,
+            pdfResult
           );
-          showToast('Fichier enregistré sur kDrive !', 'success');
+
+          if (pdfResult.ocrEnabled && pdfResult.ocrChars === 0) {
+            showToast('Envoyé, mais aucun texte OCR détecté.', 'warning');
+          } else {
+            showToast('Fichier enregistré sur kDrive !', 'success');
+          }
           openChronoModal(entry);
         } catch (err) {
           console.error('Erreur upload kDrive:', err);
@@ -1663,8 +2134,11 @@
 
         setProcessing(true);
         try {
-          showToast('Création du PDF pour le partage...', 'info');
-          const { blob: pdfBlob, fileName } = await generatePdfBlob();
+          showUploadStatus('loading', 'Préparation du PDF...', 'Traitement en cours avant partage.', 10);
+          const pdfResult = await generatePdfBlob((title, msg, pct) => {
+            showUploadStatus('loading', title, msg, pct);
+          });
+          const { blob: pdfBlob, fileName } = pdfResult;
           const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' });
 
           if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
@@ -1679,11 +2153,16 @@
                 sizeBytes: pdfBlob.size,
                 method: 'Partagé',
                 kdriveUrl: getKdriveFolderUrl(),
+                ocrEnabled: pdfResult.ocrEnabled,
+                ocrChars: pdfResult.ocrChars,
+                ocrText: pdfResult.ocrText,
               });
+              showUploadStatus('success', 'PDF partagé !', `Fichier "${fileName}" prêt.`, 100, false, pdfResult);
               showToast('Partage effectué !', 'success');
               return;
             } catch (shareErr) {
               if (shareErr.name === 'AbortError') {
+                hideUploadStatus();
                 showToast('Partage annulé.', 'info');
                 return;
               }
@@ -1697,9 +2176,14 @@
             sizeBytes: pdfBlob.size,
             method: 'Téléchargé',
             kdriveUrl: '',
+            ocrEnabled: pdfResult.ocrEnabled,
+            ocrChars: pdfResult.ocrChars,
+            ocrText: pdfResult.ocrText,
           });
+          showUploadStatus('success', 'PDF téléchargé !', `Fichier "${fileName}" enregistré sur l'appareil.`, 100, false, pdfResult);
         } catch (err) {
           console.error('Erreur partage PDF:', err);
+          showUploadStatus('error', 'Erreur', 'Impossible de générer le PDF.');
           showToast('Impossible de générer le PDF.', 'error');
         } finally {
           setProcessing(false);
@@ -1711,18 +2195,33 @@
 
         setProcessing(true);
         try {
-          showToast('Génération du PDF...', 'info');
-          const { blob: pdfBlob, fileName } = await generatePdfBlob();
+          showUploadStatus('loading', 'Génération du PDF...', 'Traitement en cours avant téléchargement.', 10);
+          const pdfResult = await generatePdfBlob((title, msg, pct) => {
+            showUploadStatus('loading', title, msg, pct);
+          });
+          const { blob: pdfBlob, fileName } = pdfResult;
           triggerBlobDownload(pdfBlob, fileName);
           await recordHistoryEntry({
             fileName,
             sizeBytes: pdfBlob.size,
             method: 'Téléchargé',
             kdriveUrl: '',
+            ocrEnabled: pdfResult.ocrEnabled,
+            ocrChars: pdfResult.ocrChars,
+            ocrText: pdfResult.ocrText,
           });
+          showUploadStatus(
+            (pdfResult.ocrEnabled && pdfResult.ocrChars === 0) ? 'warning' : 'success',
+            'PDF téléchargé !',
+            `Le fichier "${fileName}" (${(pdfBlob.size / 1024).toFixed(0)} Ko) a été téléchargé.`,
+            100,
+            false,
+            pdfResult
+          );
           showToast(`PDF téléchargé : ${fileName}`, 'success');
         } catch (err) {
           console.error('Erreur téléchargement PDF:', err);
+          showUploadStatus('error', 'Erreur', 'Impossible de générer le PDF.');
           showToast('Impossible de générer le PDF.', 'error');
         } finally {
           setProcessing(false);
@@ -1744,18 +2243,15 @@
          ÉCOUTEURS D'ÉVÉNEMENTS
          ========================================================= */
 
-      // Bouton œil (afficher/masquer le jeton)
       dom.toggleTokenBtn.addEventListener('click', () => {
         dom.inputToken.type = dom.inputToken.type === 'password' ? 'text' : 'password';
       });
 
-      // Déplier / replier Paramètres avancés
       dom.toggleAdvancedBtn.addEventListener('click', () => {
         dom.advancedFields.classList.toggle('hidden');
         dom.advancedChevron.classList.toggle('rotate-180');
       });
 
-      // Connexion / enregistrement paramètres
       dom.loginForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const username = dom.inputUsername.value.trim();
@@ -1799,11 +2295,9 @@
         showToast('Vous avez été déconnecté.', 'info');
       });
 
-      // Onglets
       dom.tabBtnScanner.addEventListener('click', () => setActiveTab('scanner'));
       dom.tabBtnHistory.addEventListener('click', () => setActiveTab('history'));
 
-      // Caméra et galerie
       dom.btnScanCamera.addEventListener('click', () => dom.cameraInput.click());
       dom.btnImportGallery.addEventListener('click', () => dom.galleryInput.click());
 
@@ -1817,7 +2311,6 @@
         e.target.value = '';
       });
 
-      // Formulaire de nommage structuré
       dom.inputDocDate.addEventListener('change', () => {
         if (dom.inputDocDate.value && dom.inputDocDate.value.length >= 4) {
           dom.inputPaperYear.value = dom.inputDocDate.value.slice(0, 4);
@@ -1839,6 +2332,11 @@
         dom.inputContext.value = dom.inputContext.value.trim().toLowerCase() === val.toLowerCase() ? '' : val;
         updateContextChipStyles();
         syncFilenamePreview();
+      });
+
+      dom.chkEnableOcr.addEventListener('change', () => {
+        saveOcrPref();
+        showToast(dom.chkEnableOcr.checked ? 'OCR français activé.' : 'OCR désactivé (PDF image).', 'info');
       });
 
       dom.chkUseChrono.addEventListener('change', () => {
@@ -1868,7 +2366,6 @@
         showToast('Champs réinitialisés.', 'info');
       });
 
-      // Actions par page
       dom.pagesList.addEventListener('click', async (e) => {
         const btn = e.target.closest('button[data-action]');
         if (!btn) return;
@@ -1890,6 +2387,7 @@
           renderPages();
         } else if (action === 'rotate') {
           page.rotation = (page.rotation + 90) % 360;
+          page.ocrResult = null; // Invalide le cache OCR car l'orientation a changé
           page.previewDataUrl = await processImageCanvas(page.originalDataUrl, page.rotation, page.bwFilter, 1800);
           renderPages();
         } else if (action === 'bw') {
@@ -1907,12 +2405,10 @@
         showToast('Toutes les pages ont été effacées.', 'info');
       });
 
-      // Boutons d'export / envoi
       dom.btnUploadKdrive.addEventListener('click', handleUploadToKdrive);
       dom.btnSharePdf.addEventListener('click', handleSharePdf);
       dom.btnDownloadPdf.addEventListener('click', handleDownloadPdf);
 
-      // Historique : recherche, réglage chrono, CSV, suppression
       dom.inputHistorySearch.addEventListener('input', () => renderHistory());
 
       dom.inputChronoNext.addEventListener('change', () => {
@@ -1956,7 +2452,7 @@
         }
       });
 
-      // Modale chrono après envoi
+      // Modale chrono
       dom.btnModalNextDoc.addEventListener('click', () => {
         dom.chronoModal.classList.add('hidden');
         resetDocumentForm(true);
@@ -1966,6 +2462,28 @@
       dom.btnModalClose.addEventListener('click', () => {
         dom.chronoModal.classList.add('hidden');
         syncFilenamePreview();
+      });
+
+      // Ouverture du texte OCR extrait
+      dom.btnViewOcrText.addEventListener('click', openOcrTextModal);
+      dom.btnModalViewOcr.addEventListener('click', openOcrTextModal);
+
+      dom.btnCopyOcrText.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(state.lastOcrText || '');
+          showToast('Texte OCR copié.', 'success');
+        } catch (_) {
+          showToast('Impossible de copier automatiquement.', 'warning');
+        }
+      });
+
+      dom.btnCloseOcrModal.addEventListener('click', () => {
+        dom.ocrModal.classList.add('hidden');
+      });
+      dom.ocrModal.addEventListener('click', (e) => {
+        if (e.target === dom.ocrModal) {
+          dom.ocrModal.classList.add('hidden');
+        }
       });
 
       // Modale aperçu miniature
@@ -1982,6 +2500,7 @@
          INITIALISATION
          ========================================================= */
       loadSession();
+      loadOcrPref();
       loadChrono();
       loadHistory();
       updateChronoDisplays();
