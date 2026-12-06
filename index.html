@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="kDrive Scan" />
   <link rel="manifest" href="manifest.json" />
-  <title>kDrive Scanner</title>
+  <title>kDrive Scanner v2.2</title>
 
   <!-- Police Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -92,8 +92,8 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 12h10M9 8h6M9 16h4" />
           </svg>
         </div>
-        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">kDrive Scanner</h1>
-        <p class="text-sm text-slate-500 mt-1">Numérisez avec OCR et classez vers 00 À traiter</p>
+        <h1 class="text-2xl font-bold text-slate-900 tracking-tight">kDrive Scanner <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-kdrive-light text-kdrive align-middle">v2.2</span></h1>
+        <p class="text-sm text-slate-500 mt-1">Numérisez en 2500 px avec OCR et classez vers 00 À traiter</p>
       </div>
 
       <form id="login-form" class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 space-y-5">
@@ -224,6 +224,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <h2 class="text-sm font-bold text-slate-900 truncate" id="header-username">Utilisateur</h2>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-kdrive-light text-kdrive shrink-0">v2.2</span>
                 <span id="proxy-status-badge" class="px-1.5 py-0.5 rounded-md text-[10px] font-semibold shrink-0"></span>
               </div>
               <p class="text-xs text-slate-500 truncate" id="header-target">kDrive #4754980 / Dossier #30</p>
@@ -392,7 +393,7 @@
                 <input type="checkbox" id="chk-enable-ocr" checked class="w-4 h-4 accent-kdrive rounded" />
               </label>
               <p class="text-[10px] text-slate-500 leading-snug">
-                Intègre un calque texte invisible dans le PDF. Le 1er scan télécharge le modèle français (~12 Mo), ensuite mis en cache.
+                Capture jusqu'à 2500 px et place un calque texte sous l'image A4. Le 1er scan met le modèle français (~12 Mo) en cache.
               </p>
             </div>
 
@@ -707,7 +708,7 @@
   </div>
 
   <!-- =========================================================
-       LOGIQUE JAVASCRIPT DE L'APPLICATION
+       LOGIQUE JAVASCRIPT DE L'APPLICATION (v2.2)
        ========================================================= -->
   <script>
     (function () {
@@ -718,6 +719,8 @@
       const CHRONO_KEY = 'kdrive_scanner_chrono_v1';
       const OCR_PREF_KEY = 'kdrive_scanner_ocr_enabled_v1';
       const MAX_HISTORY_ITEMS = 300;
+      const MAX_SCAN_DIM = 2500;
+      const JPEG_QUALITY = 0.90;
 
       let tesseractWorker = null;
       let tesseractWorkerPromise = null;
@@ -1175,7 +1178,7 @@
       }
 
       /* =========================================================
-         TRAITEMENT D'IMAGE CANVAS (VISUEL, OCR DOUX, MINIATURE)
+         TRAITEMENT D'IMAGE CANVAS (2500 PX, FILTRE DOUX, OCR DIRECT)
          ========================================================= */
 
       function loadImage(src) {
@@ -1187,16 +1190,19 @@
         });
       }
 
-      async function processImageCanvas(dataUrl, rotation = 0, bwFilter = false, maxDim = 1800) {
-        const img = await loadImage(dataUrl);
-        let width = img.naturalWidth;
-        let height = img.naturalHeight;
+      function computeTargetDimensions(naturalW, naturalH, maxDim = MAX_SCAN_DIM) {
+        let width = naturalW;
+        let height = naturalH;
         if (width > maxDim || height > maxDim) {
           const ratio = Math.min(maxDim / width, maxDim / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
+          width = Math.max(1, Math.round(width * ratio));
+          height = Math.max(1, Math.round(height * ratio));
         }
+        return { width, height };
+      }
 
+      function drawRotatedImage(img, rotation = 0, maxDim = MAX_SCAN_DIM) {
+        const { width, height } = computeTargetDimensions(img.naturalWidth, img.naturalHeight, maxDim);
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
         const rad = (rotation * Math.PI) / 180;
@@ -1218,78 +1224,120 @@
         ctx.drawImage(img, -width / 2, -height / 2, width, height);
         ctx.restore();
 
-        if (bwFilter) {
-          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const data = imageData.data;
-          const contrast = 1.65;
-          const brightness = 15;
-
-          for (let i = 0; i < data.length; i += 4) {
-            let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-            gray = (gray - 128) * contrast + 128 + brightness;
-            if (gray > 215) gray = 255;
-            else if (gray < 45) gray = 0;
-            else gray = Math.max(0, Math.min(255, gray));
-
-            data[i] = gray;
-            data[i + 1] = gray;
-            data[i + 2] = gray;
-          }
-          ctx.putImageData(imageData, 0, 0);
-        }
-
-        return canvas.toDataURL('image/jpeg', 0.86);
+        return canvas;
       }
 
       /**
-       * Prépare une image optimisée pour Tesseract (niveaux de gris doux, sans seuillage destructif)
+       * Filtre document adaptatif doux : blanchit le fond du papier et atténue les ombres
+       * sans seuillage brutal (préserve les caractères fins et les dégradés lisibles).
        */
-      async function prepareImageForOcr(dataUrl, rotation = 0, maxDim = 1800) {
-        const img = await loadImage(dataUrl);
-        let width = img.naturalWidth;
-        let height = img.naturalHeight;
-        if (width > maxDim || height > maxDim) {
-          const ratio = Math.min(maxDim / width, maxDim / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-        }
-
-        const canvas = document.createElement('canvas');
+      function applySoftDocumentFilter(canvas) {
+        const w = canvas.width;
+        const h = canvas.height;
         const ctx = canvas.getContext('2d');
-        const rad = (rotation * Math.PI) / 180;
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
 
-        if (rotation === 90 || rotation === 270) {
-          canvas.width = height;
-          canvas.height = width;
-        } else {
-          canvas.width = width;
-          canvas.height = height;
+        const gridCols = 24;
+        const gridRows = 24;
+        const cellW = Math.max(1, Math.ceil(w / gridCols));
+        const cellH = Math.max(1, Math.ceil(h / gridRows));
+        const bgGrid = new Float32Array(gridCols * gridRows);
+
+        for (let gy = 0; gy < gridRows; gy++) {
+          const y0 = gy * cellH;
+          const y1 = Math.min(h, y0 + cellH);
+          for (let gx = 0; gx < gridCols; gx++) {
+            const x0 = gx * cellW;
+            const x1 = Math.min(w, x0 + cellW);
+            let sum = 0;
+            let count = 0;
+            const stepY = Math.max(1, Math.floor((y1 - y0) / 8));
+            const stepX = Math.max(1, Math.floor((x1 - x0) / 8));
+
+            for (let y = y0; y < y1; y += stepY) {
+              for (let x = x0; x < x1; x += stepX) {
+                const idx = (y * w + x) * 4;
+                const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+                if (lum > 70) {
+                  sum += lum;
+                  count++;
+                }
+              }
+            }
+            bgGrid[gy * gridCols + gx] = count > 0 ? sum / count : 230;
+          }
         }
 
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        for (let y = 0; y < h; y++) {
+          const fy = Math.min(gridRows - 1, Math.max(0, (y / cellH) - 0.5));
+          const gy0 = Math.floor(fy);
+          const gy1 = Math.min(gridRows - 1, gy0 + 1);
+          const wy = fy - gy0;
 
-        ctx.save();
-        ctx.translate(canvas.width / 2, canvas.height / 2);
-        ctx.rotate(rad);
-        ctx.drawImage(img, -width / 2, -height / 2, width, height);
-        ctx.restore();
+          for (let x = 0; x < w; x++) {
+            const fx = Math.min(gridCols - 1, Math.max(0, (x / cellW) - 0.5));
+            const gx0 = Math.floor(fx);
+            const gx1 = Math.min(gridCols - 1, gx0 + 1);
+            const wx = fx - gx0;
 
-        // Niveaux de gris + contraste léger (respecte les ombres sans effacer l'encre)
-        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const data = imageData.data;
-        const contrast = 1.18;
+            const topBg = bgGrid[gy0 * gridCols + gx0] * (1 - wx) + bgGrid[gy0 * gridCols + gx1] * wx;
+            const botBg = bgGrid[gy1 * gridCols + gx0] * (1 - wx) + bgGrid[gy1 * gridCols + gx1] * wx;
+            const localBg = Math.max(110, topBg * (1 - wy) + botBg * wy);
+
+            const idx = (y * w + x) * 4;
+            const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+
+            // Normalise par rapport au fond local puis applique une courbe en S douce
+            let norm = (lum / localBg) * 245;
+            if (norm > 218) {
+              norm = 218 + (norm - 218) * 1.45;
+            } else {
+              norm = (norm - 128) * 1.25 + 128;
+            }
+            const out = Math.max(0, Math.min(255, norm));
+
+            data[idx] = out;
+            data[idx + 1] = out;
+            data[idx + 2] = out;
+          }
+        }
+
+        ctx.putImageData(imgData, 0, 0);
+      }
+
+      async function processImageCanvas(dataUrl, rotation = 0, docFilter = false, maxDim = MAX_SCAN_DIM) {
+        const img = await loadImage(dataUrl);
+        const canvas = drawRotatedImage(img, rotation, maxDim);
+        if (docFilter) {
+          applySoftDocumentFilter(canvas);
+        }
+        return canvas.toDataURL('image/jpeg', JPEG_QUALITY);
+      }
+
+      /**
+       * Prépare un canvas haute résolution en niveaux de gris doux directement pour Tesseract.js
+       * (sans double compression JPEG préalable).
+       */
+      async function prepareCanvasForOcr(dataUrl, rotation = 0, maxDim = MAX_SCAN_DIM) {
+        const img = await loadImage(dataUrl);
+        const canvas = drawRotatedImage(img, rotation, maxDim);
+        const ctx = canvas.getContext('2d');
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imgData.data;
+
+        const contrast = 1.15;
         for (let i = 0; i < data.length; i += 4) {
-          let gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
-          gray = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
-          data[i] = gray;
-          data[i + 1] = gray;
-          data[i + 2] = gray;
+          const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          const val = Math.max(0, Math.min(255, (gray - 128) * contrast + 128));
+          data[i] = val;
+          data[i + 1] = val;
+          data[i + 2] = val;
         }
-        ctx.putImageData(imageData, 0, 0);
+        ctx.putImageData(imgData, 0, 0);
 
         return {
-          dataUrl: canvas.toDataURL('image/jpeg', 0.92),
+          canvas,
           width: canvas.width,
           height: canvas.height,
         };
@@ -1308,7 +1356,7 @@
           ctx.fillStyle = '#FFFFFF';
           ctx.fillRect(0, 0, w, h);
           ctx.drawImage(img, 0, 0, w, h);
-          return canvas.toDataURL('image/jpeg', 0.58);
+          return canvas.toDataURL('image/jpeg', 0.65);
         } catch (err) {
           console.error('Erreur miniature:', err);
           return '';
@@ -1327,12 +1375,12 @@
       async function handleFilesSelected(fileList) {
         if (!fileList || fileList.length === 0) return;
 
-        showToast(`Traitement de ${fileList.length} page(s)...`, 'info');
+        showToast(`Traitement de ${fileList.length} page(s) en haute résolution...`, 'info');
         for (const file of Array.from(fileList)) {
           if (!file.type.startsWith('image/')) continue;
           try {
             const rawDataUrl = await readFileAsDataUrl(file);
-            const optimizedUrl = await processImageCanvas(rawDataUrl, 0, false, 1800);
+            const optimizedUrl = await processImageCanvas(rawDataUrl, 0, false, MAX_SCAN_DIM);
             state.pages.push({
               id: Date.now() + Math.random().toString(36).slice(2, 7),
               originalDataUrl: optimizedUrl,
@@ -1415,8 +1463,8 @@
       }
 
       async function runOcrForPage(page, pageIndex, totalPages, onProgress) {
-        // Réutilise le résultat OCR si déjà calculé pour cette orientation
-        if (page.ocrResult && page.ocrResult.rotationUsed === page.rotation) {
+        const cacheKey = `${page.rotation}_${page.bwFilter ? 'doc' : 'raw'}`;
+        if (page.ocrResult && page.ocrResult.cacheKey === cacheKey) {
           return page.ocrResult;
         }
 
@@ -1424,25 +1472,25 @@
           if (!onProgress || !msg) return;
           const pct = typeof msg.progress === 'number' ? Math.round(msg.progress * 100) : null;
           if (msg.status === 'loading language traineddata') {
-            onProgress(`Téléchargement du dictionnaire français...`, pct);
+            onProgress('Téléchargement du dictionnaire français...', pct);
           } else if (msg.status === 'recognizing text') {
             onProgress(`OCR page ${pageIndex + 1}/${totalPages}...`, pct);
           } else if (msg.status === 'loading tesseract core' || msg.status === 'initializing api') {
-            onProgress(`Initialisation du moteur OCR...`, pct);
+            onProgress('Initialisation du moteur OCR...', pct);
           }
         };
 
         try {
           const worker = await getTesseractWorker();
-          const prepared = await prepareImageForOcr(page.originalDataUrl, page.rotation, 1800);
-          const result = await worker.recognize(prepared.dataUrl);
+          const prepared = await prepareCanvasForOcr(page.previewDataUrl, 0, MAX_SCAN_DIM);
+          const result = await worker.recognize(prepared.canvas);
           const data = (result && result.data) || {};
           const lines = extractLinesFromTesseractData(data);
           const fullText = lines.map((l) => l.text).join('\n');
           const charCount = fullText.replace(/\s+/g, '').length;
 
           page.ocrResult = {
-            rotationUsed: page.rotation,
+            cacheKey,
             imgWidth: prepared.width,
             imgHeight: prepared.height,
             lines,
@@ -1481,8 +1529,9 @@
           const card = document.createElement('div');
           card.className = 'bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden';
 
+          const cacheKey = `${page.rotation}_${page.bwFilter ? 'doc' : 'raw'}`;
           let ocrPageBadge = '';
-          if (page.ocrResult && page.ocrResult.rotationUsed === page.rotation) {
+          if (page.ocrResult && page.ocrResult.cacheKey === cacheKey) {
             ocrPageBadge = page.ocrResult.charCount > 0
               ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-semibold">OCR ${formatNumberFr(page.ocrResult.charCount)} car.</span>`
               : `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-semibold">OCR 0 car.</span>`;
@@ -1492,7 +1541,7 @@
             <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2.5 py-0.5 rounded-full bg-kdrive text-white text-xs font-bold">Page ${index + 1}</span>
-                ${page.bwFilter ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-white text-[10px] font-semibold">Scan N&amp;B</span>' : ''}
+                ${page.bwFilter ? '<span class="px-2 py-0.5 rounded-full bg-slate-800 text-white text-[10px] font-semibold">Scan Document</span>' : ''}
                 ${ocrPageBadge}
               </div>
               <div class="flex items-center gap-1">
@@ -1519,7 +1568,7 @@
               </button>
               <button type="button" data-action="bw" data-index="${index}" class="py-2 px-3 rounded-xl ${page.bwFilter ? 'bg-slate-800 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'} text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
-                <span>${page.bwFilter ? 'Couleur' : 'Scan N&B'}</span>
+                <span>${page.bwFilter ? 'Couleur' : 'Scan Document'}</span>
               </button>
             </div>
           `;
@@ -1721,15 +1770,17 @@
       }
 
       /* =========================================================
-         GÉNÉRATION PDF A4 AVEC CALQUE TEXTE INVISIBLE (jsPDF + OCR)
+         GÉNÉRATION PDF A4 AVEC CALQUE TEXTE STANDARD SOUS L'IMAGE
          ========================================================= */
 
-      function addInvisibleOcrLayer(pdf, ocrResult, offsetX, offsetY, drawW, drawH, maxW) {
+      function addStandardOcrLayerUnderImage(pdf, ocrResult, offsetX, offsetY, drawW, drawH, maxW) {
         if (!ocrResult || !Array.isArray(ocrResult.lines) || ocrResult.lines.length === 0) {
           return;
         }
 
         pdf.setFont('helvetica', 'normal');
+        pdf.setTextColor(0, 0, 0);
+
         const scaleX = ocrResult.imgWidth > 0 ? drawW / ocrResult.imgWidth : 1;
         const scaleY = ocrResult.imgHeight > 0 ? drawH / ocrResult.imgHeight : 1;
 
@@ -1759,13 +1810,13 @@
               pdf.setFontSize(fontSizePt);
             }
 
-            pdf.text(text, xMm, yBaselineMm, { renderingMode: 'invisible' });
+            pdf.text(text, xMm, yBaselineMm);
           } else {
             pdf.setFontSize(9);
             const wrapped = pdf.splitTextToSize(text, maxW);
             for (const wLine of wrapped) {
               if (fallbackY > offsetY + drawH - 4) break;
-              pdf.text(wLine, offsetX, fallbackY, { renderingMode: 'invisible' });
+              pdf.text(wLine, offsetX, fallbackY);
               fallbackY += 4;
             }
           }
@@ -1807,7 +1858,7 @@
           onStageProgress('Génération du PDF...', 'Assemblage des pages A4 et du calque texte.', 74);
         }
 
-        // Étape 2 : Construction du PDF A4
+        // Étape 2 : Construction du PDF A4 (texte standard placé sous l'image opaque)
         const { jsPDF } = window.jspdf;
         const pdf = new jsPDF({
           orientation: 'portrait',
@@ -1846,12 +1897,10 @@
           const offsetX = (pageWidth - drawW) / 2;
           const offsetY = (pageHeight - drawH) / 2;
 
-          pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
-
           if (ocrEnabled) {
             const pageOcr = ocrPageResults[i];
             if (pageOcr && pageOcr.charCount > 0) {
-              addInvisibleOcrLayer(pdf, pageOcr, offsetX, offsetY, drawW, drawH, maxW);
+              addStandardOcrLayerUnderImage(pdf, pageOcr, offsetX, offsetY, drawW, drawH, maxW);
               totalOcrChars += pageOcr.charCount;
               textChunks.push(`--- Page ${i + 1} (${pageOcr.charCount} car.) ---\n${pageOcr.text}`);
             } else {
@@ -1859,6 +1908,9 @@
               textChunks.push(`--- Page ${i + 1} (0 car.) ---\n[Aucun texte reconnu]`);
             }
           }
+
+          // L'image JPEG opaque recouvre visuellement le calque texte standard
+          pdf.addImage(imgData, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
         }
 
         let fileName = dom.inputFilename.value.trim() || buildStructuredFilename();
@@ -2387,12 +2439,13 @@
           renderPages();
         } else if (action === 'rotate') {
           page.rotation = (page.rotation + 90) % 360;
-          page.ocrResult = null; // Invalide le cache OCR car l'orientation a changé
-          page.previewDataUrl = await processImageCanvas(page.originalDataUrl, page.rotation, page.bwFilter, 1800);
+          page.ocrResult = null;
+          page.previewDataUrl = await processImageCanvas(page.originalDataUrl, page.rotation, page.bwFilter, MAX_SCAN_DIM);
           renderPages();
         } else if (action === 'bw') {
           page.bwFilter = !page.bwFilter;
-          page.previewDataUrl = await processImageCanvas(page.originalDataUrl, page.rotation, page.bwFilter, 1800);
+          page.ocrResult = null;
+          page.previewDataUrl = await processImageCanvas(page.originalDataUrl, page.rotation, page.bwFilter, MAX_SCAN_DIM);
           renderPages();
         }
       });
